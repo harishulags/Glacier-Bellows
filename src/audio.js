@@ -113,6 +113,22 @@
       this.playTone(330, 0.24, "triangle", 0.1, 495);
     }
 
+    hearthHeating() {
+      this.playTone(360, 0.12, "sine", 0.045, 480);
+    }
+
+    hearthCooling() {
+      this.playTone(360, 0.16, "triangle", 0.045, 220);
+    }
+
+    hearthRequired() {
+      this.playTone(659.25, 0.2, "triangle", 0.1, 987.77);
+    }
+
+    hearthWarning() {
+      this.playTone(220, 0.24, "triangle", 0.09, 110);
+    }
+
     melt() {
       this.playNoise(0.26, 1800, 0.1);
     }
@@ -127,6 +143,11 @@
 
     crack() {
       this.playNoise(0.12, 1400, 0.11);
+    }
+
+    tokenLost() {
+      this.playTone(220, 0.22, "triangle", 0.1, 55);
+      this.playNoise(0.18, 650, 0.07);
     }
 
     jump() {

@@ -10,6 +10,8 @@
   const objectivePill = document.getElementById("objectivePill");
   const airflowPill = document.getElementById("airflowPill");
   const stormPill = document.getElementById("stormPill");
+  const tokenWindPill = document.getElementById("tokenWindPill");
+  const tokenLostPill = document.getElementById("tokenLostPill");
   const hearthCount = document.getElementById("hearthCount");
   const hearthList = document.getElementById("hearthList");
   const hintText = document.getElementById("hintText");
@@ -41,32 +43,65 @@
       heading.className = "hearth-row-header";
       const name = document.createElement("span");
       name.className = "hearth-name";
+      const temperature = document.createElement("span");
+      temperature.className = "hearth-temperature";
+      heading.append(name, temperature);
+
       const status = document.createElement("span");
       status.className = "hearth-state";
-      heading.append(name, status);
 
       const meter = document.createElement("div");
       meter.className = "hearth-meter";
+      meter.setAttribute("role", "img");
       const fill = document.createElement("div");
       fill.className = "hearth-meter-fill";
-      meter.append(fill);
-      row.append(heading, meter);
+      fill.setAttribute("aria-hidden", "true");
+      const threshold = document.createElement("span");
+      threshold.className = "hearth-threshold";
+      threshold.setAttribute("aria-hidden", "true");
+      meter.append(fill, threshold);
+      row.append(heading, status, meter);
       hearthList.append(row);
     }
 
     hearths.forEach((hearth, index) => {
       const row = hearthList.children[index];
       row.querySelector(".hearth-name").textContent = hearth.name;
+      row.querySelector(".hearth-temperature").textContent = `${hearth.temperature.toFixed(1)}°`;
       const status = row.querySelector(".hearth-state");
       const progress = Math.min(5, Math.floor(hearth.progress));
-      status.textContent = hearth.status === "COMPLETED"
-        ? "COMPLETED"
-        : `${hearth.status} · ${progress}/5s`;
-      status.className = `hearth-state ${hearth.status.toLowerCase()}`;
+      const statusText = {
+        HEATING: "Heating",
+        COOLING: "Cooling",
+        STABLE: "Temperature Stable",
+        LOW: "Temperature Too Low",
+        COMPLETED: "Required Temperature Reached"
+      }[hearth.status] || hearth.status;
+      const detail = hearth.status === "LOW" ? ` · ${hearth.thermalMode.toLowerCase()}` : "";
+      const thresholdReached = hearth.requiredReached && !hearth.completed
+        ? " · Required Temperature Reached"
+        : "";
+      const target = hearth.completed ? "" : ` · Target ${hearth.requiredTemp}°`;
+      status.textContent = hearth.completed && !hearth.lowWarning
+        ? statusText
+        : `${statusText}${detail}${thresholdReached}${target}${hearth.completed ? "" : ` · ${progress}/5s`}`;
+      const statusClass = hearth.status === "LOW"
+        ? "low"
+        : hearth.status === "COMPLETED"
+          ? "completed"
+          : hearth.status.toLowerCase();
+      status.className = `hearth-state ${statusClass}`;
       const fill = row.querySelector(".hearth-meter-fill");
       fill.style.width = `${hearth.temperature}%`;
-      fill.setAttribute("aria-label", `${hearth.temperature} degrees`);
-      fill.className = `hearth-meter-fill ${hearth.status.toLowerCase()}`;
+      fill.className = `hearth-meter-fill ${statusClass}`;
+      const meter = row.querySelector(".hearth-meter");
+      meter.setAttribute(
+        "aria-label",
+        `${hearth.temperature} degrees; required temperature ${hearth.requiredTemp} degrees`
+      );
+      const threshold = row.querySelector(".hearth-threshold");
+      threshold.style.left = `${(hearth.requiredTemp / hearth.maxTemperature) * 100}%`;
+      threshold.title = `Required temperature: ${hearth.requiredTemp}°`;
     });
 
     while (hearthList.children.length > hearths.length) {
@@ -94,6 +129,19 @@
         : `Plates: ${hud.platesActive}/${hud.platesTotal} · Hearths: ${hud.hearthsComplete}/${hud.hearthsRequired}`;
       airflowPill.textContent = `AIRFLOW ${hud.airflowPercent}%`;
       airflowPill.classList.toggle("flow-active", hud.airflowActive);
+      tokenWindPill.classList.toggle("hidden", !hud.tokenWindActive && !hud.tokenWindWarning);
+      if (hud.tokenWindActive) {
+        const arrow = hud.tokenWindDirection > 0 ? "→" : "←";
+        tokenWindPill.textContent = `WIND ${arrow} ${hud.tokenWindStrength}`;
+        tokenWindPill.classList.add("active");
+      } else if (hud.tokenWindWarning) {
+        tokenWindPill.textContent = "TOKEN WIND INCOMING";
+        tokenWindPill.classList.remove("active");
+      } else {
+        tokenWindPill.classList.remove("active");
+      }
+      tokenLostPill.classList.toggle("hidden", hud.tokensLost === 0);
+      tokenLostPill.textContent = `TOKENS LOST ${hud.tokensLost}`;
       stormPill.classList.toggle("hidden", !hud.stormActive && !hud.gustWarning);
       if (hud.stormActive) {
         stormPill.textContent = "GUST ACTIVE";

@@ -129,6 +129,7 @@ body {
 
 .objective-pill,
 .airflow-pill,
+.wind-pill,
 .storm-pill {
   font-size: 12px;
   font-weight: 600;
@@ -150,6 +151,36 @@ body {
   background: rgba(92, 242, 167, 0.14);
   border-color: rgba(92, 242, 167, 0.45);
   color: #9effd8;
+}
+
+.wind-pill {
+  background: rgba(92, 225, 230, 0.12);
+  border-color: rgba(92, 225, 230, 0.32);
+  color: #baf8ff;
+  animation: windWarningPulse 0.7s infinite alternate;
+}
+
+.wind-pill.active {
+  background: rgba(255, 159, 67, 0.18);
+  border-color: rgba(255, 159, 67, 0.55);
+  color: #ffd166;
+}
+
+.token-lost-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(255, 92, 124, 0.18);
+  border: 1px solid rgba(255, 92, 124, 0.52);
+  color: #ff9eb1;
+  white-space: nowrap;
+  animation: windWarningPulse 0.65s infinite alternate;
+}
+
+@keyframes windWarningPulse {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
 }
 
 .storm-pill {
@@ -237,22 +268,51 @@ body {
   color: var(--text-main);
 }
 
-.hearth-state {
-  color: #93c5fd;
-  font-size: 9px;
+.hearth-temperature {
+  color: #ffd166;
+  font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.hearth-state.active {
+.hearth-state {
+  display: block;
+  min-height: 11px;
+  margin-bottom: 3px;
+  color: #93c5fd;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.hearth-state.heating {
   color: #ffd166;
+}
+
+.hearth-state.cooling {
+  color: #9dc8dc;
+}
+
+.hearth-state.stable {
+  color: #b6d5e8;
 }
 
 .hearth-state.completed {
   color: var(--success);
 }
 
+.hearth-state.low {
+  color: #ff7b93;
+  animation: lowHearthPulse 0.8s infinite alternate;
+}
+
+@keyframes lowHearthPulse {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
 .hearth-meter {
+  position: relative;
   height: 5px;
   overflow: hidden;
   border-radius: 999px;
@@ -266,12 +326,33 @@ body {
   transition: width 0.15s linear;
 }
 
-.hearth-meter-fill.active {
+.hearth-threshold {
+  position: absolute;
+  z-index: 1;
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+  background: #fff3c4;
+  box-shadow: 0 0 4px rgba(255, 209, 102, 0.85);
+  transform: translateX(-1px);
+  pointer-events: auto;
+}
+
+.hearth-meter-fill.heating {
   background: linear-gradient(90deg, #ff8c42, #ffd166);
+}
+
+.hearth-meter-fill.cooling,
+.hearth-meter-fill.stable {
+  background: linear-gradient(90deg, #38bdf8, #a5e8ff);
 }
 
 .hearth-meter-fill.completed {
   background: var(--success);
+}
+
+.hearth-meter-fill.low {
+  background: linear-gradient(90deg, #ff5c7c, #ff9eb1);
 }
 
 #gameCanvas {

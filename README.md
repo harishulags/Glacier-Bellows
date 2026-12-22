@@ -2,7 +2,7 @@
 
 A 2D space-themed puzzle and survival game set in alpine icefields.
 
-## Phase 10 Scope
+## Phase 12 Scope
 - **Core Concept & Design**: Defined in [docs/CONCEPT.md](docs/CONCEPT.md).
 - **Two Playable Levels**:
   1. **Level 1 — Frostbite Ridge**: Bellows mastery, ice-block sliding, rune switches, and thermal brazier melting.
@@ -10,11 +10,13 @@ A 2D space-themed puzzle and survival game set in alpine icefields.
 - **Core Bellows Mechanics**:
   - **Exhale (`Left Click` / `Space`)**: Directional air gust to push Glacier Blocks, stoke Thermal Braziers, knock back Cryo-Wisps, and recoil-glide on ice.
   - **Inhale (`Right Click` / `E` / `Shift`)**: Vacuum pull to refill Bellows Pressure, pull Glacier Blocks & Ember Shards, and brake on ice.
-- **Forge Hearths**: Linked hearths heat while their bellows airflow is active and cool without airflow. Maintain each required hearth at 70° for five seconds to complete its objective; letting an activated hearth freeze causes a sector failure.
+- **Forge Hearth Temperature Management**: Every hearth has an individual 0–100° gauge and a marked 70° target. Sufficient linked airflow heats it gradually; insufficient airflow cools it (faster during storms). Hold each required hearth at its target with sufficient airflow for five seconds to secure its objective. Live heating/cooling/stable/low states, warning indicators, changing flame visuals, and threshold audio cues show its condition. An activated, incomplete hearth that freezes causes sector failure.
 - **Multi-Objective Extraction**: Complete every required hearth and place every Glacier Block on its Rune Plate before entering the Orbital Extraction Pod.
 - **Inflatable Crevasse Bridge**: In Starfall Crevasse, pressurize and release the linked assembly to inflate the bridge across the eastern gap. Air bladders animate through compression and expansion, with state labels and airflow moving through the bridge connection.
 - **Interactive Bellows Controls**: Hold `E` near an assembly or left-click and hold its bladder to build pressure; release to discharge into linked hearths and bridges. Pressure and compression update live.
 - **Pressure Network**: Compressed air is bounded from 0–100%, then consumed over time as airflow is shared with linked hearths, bridge connections, and push lanes. Per-assembly pressure/flow meters and a campaign airflow indicator show the live supply.
+- **Linked Hearth Temperatures**: Hearths share distributed airflow while retaining separate 0–100° temperatures, visible target markers, low-temperature warnings, and maintenance progress.
+- **Lightweight Tokens**: Drift tokens move through exhale and periodic wind. Guarded cells keep them stable; unguarded ledges and crevasse edges make them fall and report token loss.
 
 ## Controls
 - **Move**: `W A S D` or `Arrow Keys`

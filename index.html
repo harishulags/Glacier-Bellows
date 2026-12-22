@@ -11,7 +11,7 @@
   <div class="app-shell">
     <header class="hud-bar">
       <div class="hud-brand">
-        <span class="brand-badge">PHASE 10</span>
+        <span class="brand-badge">PHASE 12</span>
         <div>
           <h1 class="brand-title">GLACIER BELLOWS</h1>
           <p id="sectorLabel" class="sector-label">Sector 1: Frostbite Ridge</p>
@@ -43,6 +43,8 @@
       <div class="hud-right">
         <div id="objectivePill" class="objective-pill">Plates: 0/2</div>
         <div id="airflowPill" class="airflow-pill">AIRFLOW 0%</div>
+        <div id="tokenWindPill" class="wind-pill hidden">WIND CALM</div>
+        <div id="tokenLostPill" class="token-lost-pill hidden">TOKENS LOST 0</div>
         <div id="stormPill" class="storm-pill hidden">STORM ACTIVE</div>
         <button id="tutorialToggleBtn" class="icon-btn" title="Toggle Tutorial Tips (H)" aria-label="Toggle Tutorial">📖</button>
         <button id="muteBtn" class="icon-btn" title="Toggle Audio (M)" aria-label="Toggle Audio">🔊</button>
@@ -100,8 +102,9 @@
               <h3>Hearths &amp; Bridge Bellows</h3>
               <ul>
                 <li>Hold <strong>E</strong> near a linked bellows or click-and-hold its bladder to build pressure. Release to send airflow into connected mechanisms.</li>
-                <li>Hearths cool without airflow. Hold each required hearth at <strong>70°</strong> for five seconds to complete its objective.</li>
+                <li>Hearth temperatures rise gradually with sufficient bellows airflow and cool without it. Keep each required hearth at <strong>70°</strong> with sufficient airflow for five seconds; the gauge marks the target and warns when temperature is too low.</li>
                 <li>On Starfall Crevasse, activate the marked bellows to inflate a bridge across the gap. Assembly labels show its Idle, Compressing, Expanding, or Activated state.</li>
+                <li>Lightweight drift tokens respond to bellows exhale and periodic wind. Keep them off marked unguarded ledges and crevasse edges.</li>
                 <li>Complete every hearth and Rune Plate to unlock the pod. A fully frozen active hearth ends the sector; restart with <strong>R</strong>.</li>
               </ul>
             </div>

@@ -418,12 +418,19 @@
     drawBrazier(ctx, brazier, time) {
       const cx = brazier.gx * TILE_SIZE + TILE_SIZE / 2;
       const cy = brazier.gy * TILE_SIZE + TILE_SIZE / 2;
+      const temp = typeof brazier.temp === "number" ? brazier.temp : (brazier.stoked ? 100 : 0);
+      const ratio = Math.max(0, Math.min(1, temp / 100));
+      const status = brazier.status || (brazier.completed ? "COMPLETED" : "STABLE");
+      const heatColor = status === "LOW" ? "#ff5c7c" :
+        status === "HEATING" ? "#ffb347" :
+        status === "COMPLETED" ? "#5cf2a7" :
+        "#72c9e8";
 
       ctx.save();
       // Heat / melt aura
       const radius = brazier.stoked ? brazier.meltRadius : 72;
       const aura = ctx.createRadialGradient(cx, cy, 6, cx, cy, radius);
-      aura.addColorStop(0, brazier.stoked ? "rgba(255, 168, 64, 0.44)" : "rgba(255, 130, 64, 0.18)");
+      aura.addColorStop(0, `rgba(${status === "LOW" ? "255, 92, 124" : "255, 168, 64"}, ${0.08 + ratio * 0.36})`);
       aura.addColorStop(1, "rgba(255, 130, 64, 0)");
       ctx.fillStyle = aura;
       ctx.beginPath();
@@ -433,7 +440,7 @@
       // Frozen Forge stone hearth base
       ctx.fillStyle = "#22344d";
       ctx.fillRect(cx - 17, cy - 11, 34, 24);
-      ctx.strokeStyle = brazier.stoked ? "#ffb35c" : "#8fd8f7";
+      ctx.strokeStyle = heatColor;
       ctx.lineWidth = 2;
       ctx.strokeRect(cx - 17, cy - 11, 34, 24);
 
@@ -444,7 +451,7 @@
       }
 
       // Attached Bellows Assembly (left side of forge)
-      const pump = brazier.stoked ? Math.sin(time * 8) * 1.8 : 0;
+      const pump = status === "HEATING" ? Math.sin(time * 8) * 1.8 : 0;
       ctx.fillStyle = "#48658c";
       ctx.beginPath();
       ctx.moveTo(cx - 26, cy - 7 - pump);
@@ -458,7 +465,7 @@
       ctx.stroke();
 
       // Pressure nozzle & gauge dot
-      ctx.fillStyle = brazier.stoked ? "#5cf2a7" : "#5ce1e6";
+      ctx.fillStyle = status === "LOW" ? "#ff5c7c" : status === "HEATING" ? "#5cf2a7" : "#5ce1e6";
       ctx.beginPath();
       ctx.arc(cx - 21, cy + 1, 2.2, 0, Math.PI * 2);
       ctx.fill();
@@ -469,15 +476,20 @@
       ctx.arc(cx + 2, cy + 1, 10, 0, Math.PI * 2);
       ctx.fill();
 
-      const flameSize = brazier.stoked ? 10 + Math.sin(time * 12) * 2.4 : 5.5 + Math.sin(time * 6) * 1;
-      ctx.fillStyle = brazier.stoked ? "#ffd166" : "#ff8c42";
+      const flameSize = 4.5 + ratio * 6 + Math.sin(time * (5 + ratio * 7)) * (0.5 + ratio * 2);
+      ctx.fillStyle = status === "LOW" ? "#ff6b73" : ratio >= 0.7 ? "#ffd166" : "#ff8c42";
       ctx.beginPath();
       ctx.arc(cx + 2, cy + 1, flameSize, 0, Math.PI * 2);
       ctx.fill();
 
       // Hearth Temperature Indicator Bar & Status Label
-      const temp = typeof brazier.temp === "number" ? brazier.temp : (brazier.stoked ? 100 : 45);
-      const status = brazier.status || (brazier.completed ? "COMPLETED" : brazier.stoked ? "ACTIVE" : "COOLING");
+      if (status === "LOW") {
+        ctx.strokeStyle = Math.floor(time * 6) % 2 === 0 ? "#ff5c7c" : "#ff9eb1";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 23, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       const barW = 34;
       const barH = 5;
       const bx = cx - barW / 2;
@@ -486,28 +498,26 @@
       ctx.fillStyle = "rgba(6, 14, 28, 0.88)";
       ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
 
-      const ratio = Math.max(0, Math.min(1, temp / 100));
-      ctx.fillStyle =
-        status === "COMPLETED" ? "#5cf2a7" :
-        status === "ACTIVE" ? "#ffb347" :
-        temp < 22 ? "#ff5c7c" : "#60a5fa";
+      ctx.fillStyle = heatColor;
       ctx.fillRect(bx, by, barW * ratio, barH);
       ctx.strokeStyle = "rgba(210, 240, 255, 0.6)";
       ctx.lineWidth = 1;
       ctx.strokeRect(bx - 1, by - 1, barW + 2, barH + 2);
+      const requiredTemp = typeof brazier.requiredTemp === "number" ? brazier.requiredTemp : 70;
+      const targetX = bx + barW * requiredTemp / 100;
+      ctx.fillStyle = "#fff3c4";
+      ctx.fillRect(targetX - 1, by - 2, 2, barH + 4);
 
       ctx.font = "bold 9px Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillStyle =
-        status === "COMPLETED" ? "#9effd8" :
-        status === "ACTIVE" ? "#ffd166" :
-        temp < 22 && Math.floor(time * 6) % 2 === 0 ? "#ff7b93" : "#b8e1ff";
-      const label = status === "COMPLETED" ? "DONE ✓" : `${Math.round(temp)}° ${status}`;
+      ctx.fillStyle = status === "LOW" && Math.floor(time * 6) % 2 === 0 ? "#ff7b93" : heatColor;
+      const statusLabel = status === "COMPLETED" ? "TARGET" : status;
+      const label = `${Math.round(temp)}° ${statusLabel}`;
       ctx.fillText(label, cx, by - 4);
       ctx.restore();
     }
 
-    drawBellowsAssembly(ctx, assembly, isNear, time) {
+    drawBellowsAssembly(ctx, assembly, isNear, time, linkedHearths = []) {
       const cx = assembly.gx * TILE_SIZE + TILE_SIZE / 2;
       const cy = assembly.gy * TILE_SIZE + TILE_SIZE / 2;
       const dx = assembly.dir.x;
@@ -540,6 +550,22 @@
         ctx.arc(cx, cy, 15 + (0.35 - assembly.releaseFlash) * 40, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalAlpha = 1;
+      }
+
+      if (assembly.airflowTimer > 0) {
+        ctx.save();
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = "rgba(92, 242, 167, 0.48)";
+        ctx.lineWidth = 1.5;
+        for (const hearth of linkedHearths) {
+          const hx = hearth.gx * TILE_SIZE + TILE_SIZE / 2;
+          const hy = hearth.gy * TILE_SIZE + TILE_SIZE / 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(hx, hy);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
 
       // Conduit pipe connecting to forge/mechanism
@@ -771,6 +797,35 @@
       // Inner bevel
       ctx.strokeStyle = "rgba(15, 45, 75, 0.35)";
       ctx.strokeRect(x + 7, y + 7, s - 14, s - 14);
+      ctx.restore();
+    }
+
+    drawToken(ctx, token, time) {
+      if (token.lost) return;
+      ctx.save();
+      ctx.translate(token.x, token.y);
+      const fallScale = token.falling
+        ? Math.max(0.25, 1 + token.z / 60)
+        : 1;
+      ctx.scale(fallScale, fallScale);
+
+      ctx.shadowColor = "#8cf0ff";
+      ctx.shadowBlur = 8 + Math.sin(time * 5 + token.driftPhase) * 2;
+      ctx.fillStyle = "#d9fbff";
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(9, -2);
+      ctx.lineTo(7, 8);
+      ctx.lineTo(-7, 8);
+      ctx.lineTo(-9, -2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#38aacf";
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 

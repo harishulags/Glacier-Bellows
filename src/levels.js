@@ -50,13 +50,26 @@
         { gx: 15, gy: 4 }
       ],
       braziers: [
-        { gx: 6, gy: 4, meltRadius: 155, name: "Ridge Hearth", required: true, stoked: false },
-        { gx: 13, gy: 6, meltRadius: 140, name: "Relay Hearth", required: true, stoked: false }
+        { gx: 6, gy: 4, meltRadius: 155, name: "Ridge Hearth", required: true, requiredTemp: 70, stoked: false },
+        { gx: 13, gy: 6, meltRadius: 140, name: "Relay Hearth", required: true, requiredTemp: 70, stoked: false }
       ],
       bellowsAssemblies: [
-        { gx: 5, gy: 4, dir: { x: 1, y: 0 }, linkedBrazier: 0 },
-        { gx: 12, gy: 6, dir: { x: 1, y: 0 }, linkedBrazier: 1 }
+        { gx: 5, gy: 4, dir: { x: 1, y: 0 }, linkedBrazier: 0, linkedHearths: [0, 1] },
+        { gx: 12, gy: 6, dir: { x: 1, y: 0 }, linkedBrazier: 1, linkedHearths: [0, 1] }
       ],
+      tokens: [
+        { id: "Ridge Drift Token", gx: 7, gy: 7 },
+        { id: "Relay Drift Token", gx: 14, gy: 8 }
+      ],
+      unguardedLedgers: [
+        { gx: 17, gy: 6 }
+      ],
+      tokenWind: {
+        direction: -1,
+        strength: 72,
+        duration: 3,
+        cycle: 13
+      },
       blocks: [
         { gx: 3, gy: 8 },
         { gx: 11, gy: 4 }
@@ -100,12 +113,12 @@
         { gx: 15, gy: 9 }
       ],
       braziers: [
-        { gx: 3, gy: 5, meltRadius: 135, name: "Crevasse Hearth", required: true, stoked: false },
-        { gx: 14, gy: 6, meltRadius: 165, name: "Starfall Hearth", required: true, stoked: false }
+        { gx: 3, gy: 5, meltRadius: 135, name: "Crevasse Hearth", required: true, requiredTemp: 70, stoked: false },
+        { gx: 14, gy: 6, meltRadius: 165, name: "Starfall Hearth", required: true, requiredTemp: 70, stoked: false }
       ],
       bellowsAssemblies: [
-        { gx: 2, gy: 5, dir: { x: 1, y: 0 }, linkedBrazier: 0, linkedBridge: 0 },
-        { gx: 13, gy: 6, dir: { x: 1, y: 0 }, linkedBrazier: 1 }
+        { gx: 2, gy: 5, dir: { x: 1, y: 0 }, linkedBrazier: 0, linkedBridge: 0, linkedHearths: [0, 1] },
+        { gx: 13, gy: 6, dir: { x: 1, y: 0 }, linkedBrazier: 1, linkedHearths: [0, 1] }
       ],
       bridges: [
         {
@@ -118,6 +131,21 @@
           connection: { gx: 4, gy: 6 }
         }
       ],
+      tokens: [
+        { id: "Starfall Light Token", gx: 6, gy: 6 },
+        { id: "Crevasse Light Token", gx: 16, gy: 7 }
+      ],
+      unguardedLedgers: [
+        { gx: 3, gy: 6 },
+        { gx: 6, gy: 6 },
+        { gx: 17, gy: 6 }
+      ],
+      tokenWind: {
+        direction: -1,
+        strength: 96,
+        duration: 4,
+        cycle: 11
+      },
       blocks: [
         { gx: 10, gy: 3 },
         { gx: 10, gy: 9 }

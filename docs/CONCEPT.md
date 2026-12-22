@@ -69,7 +69,9 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 ## 7. Forge Hearth Temperature & Maintenance
 - Each sector contains multiple linked forge hearths, each with its own 0–100° temperature indicator and objective status.
 - Operating a nearby Bellows Assembly with `E` starts airflow into its linked hearth. Sustained airflow raises temperature; without airflow, hearths cool (faster during a storm).
-- Maintain each required hearth at 70° for five seconds to complete its objective. The HUD shows each hearth as **ACTIVE**, **COOLING**, or **COMPLETED**.
+- Each hearth stores its own temperature from 0° to 100°. Sufficient linked airflow heats it gradually; insufficient airflow cools it, with storms accelerating the cooling rate.
+- Maintain each required hearth at its 70° target with sufficient airflow for five seconds to complete its objective. The HUD shows live temperature, a marked target, heating/cooling/stable states, low-temperature warnings, and maintenance progress.
+- Visual flame and gauge changes accompany temperature movement. Audio cues signal heating, cooling, reaching the target, and falling below it.
 - The extraction pod requires every Rune Plate and every required hearth objective. If an activated, incomplete hearth cools to 0°, the sector fails; restart the sector or retry from the failure screen.
 
 ## 8. Crevasse-Bridge Bellows Assemblies
@@ -86,3 +88,16 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 - Each bellows assembly stores pressure in the bounded 0–100% range while compressed. Releasing consumes the stored charge into a separate airflow reservoir, which drains as mechanisms use it.
 - Airflow powers linked hearth heating, bridge connection visuals, and the assembly's block-pushing lane; connected output and heating strength scale with remaining supply.
 - The assembly shows separate live stored-pressure and airflow meters. A HUD airflow indicator reports the average available supply across assemblies.
+
+## 12. Linked Hearth Temperature Management
+- Every assembly can distribute airflow between the hearths listed in its linked-hearth network. Shared airflow is split across its connected hearths, so all linked temperatures remain visible and update together.
+- Hearth temperature is bounded between 0° and 100° with a 70° maintenance threshold. Temperature changes smoothly over time; only sufficient airflow sustains heating and objective progress.
+- Each hearth separately reports HEATING, COOLING, TEMPERATURE STABLE, REQUIRED TEMPERATURE REACHED, or TEMPERATURE TOO LOW. Warning feedback identifies any required hearth below its target.
+
+## 14. Lightweight Gameplay Tokens
+- Each sector includes lightweight tokens with their own position and velocity. Exhale gusts can push tokens, while solid tiles and blocks stop or deflect them.
+- Explicit unguarded ledge cells cause tokens to enter a falling state. Falling tokens shrink toward the chasm, emit loss particles, and update the token-lost counter.
+
+## 15. Periodic Wind Gusts
+- Every sector can define periodic token wind with direction, strength, duration, and cycle values. Wind warnings precede active gusts, and a HUD pill reports direction and strength.
+- Active gusts gradually push exposed tokens toward nearby ledges. Guarded ledges and active inflatable bridge cells remain safe, while unguarded ledges and crevasse tiles can cause tokens to fall.

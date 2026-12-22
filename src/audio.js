@@ -172,6 +172,20 @@
       this.playTone(480, 0.18, "sine", 0.07, 170);
     }
 
+    tokenWindStart() {
+      this.playNoise(0.3, 620, 0.075);
+      this.playTone(220, 0.24, "triangle", 0.07, 440);
+    }
+
+    tokenWindShift() {
+      this.playNoise(0.2, 980, 0.06);
+      this.playTone(440, 0.18, "sine", 0.06, 330);
+    }
+
+    tokenWindEnd() {
+      this.playTone(330, 0.22, "sine", 0.055, 180);
+    }
+
     jump() {
       this.playTone(260, 0.13, "sine", 0.09, 480);
     }

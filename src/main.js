@@ -154,16 +154,24 @@
         : `Plates: ${hud.platesActive}/${hud.platesTotal} · Hearths: ${hud.hearthsComplete}/${hud.hearthsRequired}`;
       airflowPill.textContent = `AIRFLOW ${hud.airflowPercent}%`;
       airflowPill.classList.toggle("flow-active", hud.airflowActive);
-      tokenWindPill.classList.toggle("hidden", !hud.tokenWindActive && !hud.tokenWindWarning);
-      if (hud.tokenWindActive) {
-        const arrow = hud.tokenWindDirection > 0 ? "→" : "←";
-        tokenWindPill.textContent = `WIND ${arrow} ${hud.tokenWindStrength}`;
-        tokenWindPill.classList.add("active");
+      const hasWindEvent = Boolean(hud.tokenWindEvent && hud.tokenWindEventTimer > 0);
+      const windArrow = hud.tokenWindDirection > 0 ? "→" : "←";
+      tokenWindPill.classList.toggle(
+        "hidden",
+        !hud.tokenWindActive && !hud.tokenWindWarning && !hasWindEvent
+      );
+      tokenWindPill.classList.toggle("active", hud.tokenWindActive);
+      tokenWindPill.classList.toggle("event", hasWindEvent);
+      if (hasWindEvent && hud.tokenWindEvent === "START") {
+        tokenWindPill.textContent = `GUST START ${windArrow}`;
+      } else if (hasWindEvent && hud.tokenWindEvent === "SHIFT") {
+        tokenWindPill.textContent = `WIND SHIFT ${windArrow}`;
+      } else if (hasWindEvent && hud.tokenWindEvent === "END") {
+        tokenWindPill.textContent = "GUST ENDED";
+      } else if (hud.tokenWindActive) {
+        tokenWindPill.textContent = `WIND ${windArrow} ${hud.tokenWindStrength}`;
       } else if (hud.tokenWindWarning) {
-        tokenWindPill.textContent = "TOKEN WIND INCOMING";
-        tokenWindPill.classList.remove("active");
-      } else {
-        tokenWindPill.classList.remove("active");
+        tokenWindPill.textContent = `WIND INCOMING ${windArrow} ${hud.tokenWindStrength}`;
       }
       tokenLostPill.classList.toggle("hidden", hud.tokensLost === 0);
       tokenLostPill.textContent = `TOKENS LOST ${hud.tokensLost}`;

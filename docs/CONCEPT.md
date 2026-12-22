@@ -100,5 +100,10 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 - Tokens stay stable on safe ground and fall only after a successful movement into a crevasse or explicit unguarded ledge. Active bridge cells guard the gap. A spinning shrink/fade, fall and impact sounds, loss particles, and the HUD counter communicate their state; lost tokens are removed from movement and collision updates.
 
 ## 15. Periodic Wind Gusts
+- Each sector runs its own periodic token-wind cycle, with configurable direction, strength, duration, and ledge-force multiplier. A two-second warning precedes each gust, and successive gusts alternate direction.
+- Wind forces are applied only to lightweight tokens. Safe tokens remain stable; tokens on unguarded ledges or within two cells of an exposed gap receive wind, with stronger force when the ledge lies downwind. Active bridge cells remain protected.
+- Token wind uses existing collision and falling behavior, so walls, blocks, and other tokens still stop movement and tokens fall only after crossing into an unsafe tile or ledge. Direction arrows, flowing particles, start/shift/end messages, brief edge flashes, and audio cues communicate each gust transition.
+
+## 15. Periodic Wind Gusts
 - Every sector can define periodic token wind with direction, strength, duration, and cycle values. Wind warnings precede active gusts, and a HUD pill reports direction and strength.
 - Active gusts gradually push exposed tokens toward nearby ledges. Guarded ledges and active inflatable bridge cells remain safe, while unguarded ledges and crevasse tiles can cause tokens to fall.

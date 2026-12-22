@@ -1037,6 +1037,55 @@
       ctx.restore();
     }
 
+    drawTokenWind(ctx, width, height, time, active, warning, direction, strength, event, eventTimer) {
+      if (!active && !warning && !event) return;
+      ctx.save();
+
+      const dir = direction < 0 ? -1 : 1;
+      const pulse = 0.45 + 0.35 * Math.sin(time * 9);
+      if (eventTimer > 0) {
+        const eventAlpha = Math.min(0.28, eventTimer * 0.28);
+        ctx.fillStyle = `rgba(169, 240, 255, ${eventAlpha.toFixed(2)})`;
+        if (event === "END") {
+          ctx.fillRect(0, 0, 5, height);
+          ctx.fillRect(width - 5, 0, 5, height);
+        } else {
+          ctx.fillRect(dir > 0 ? 0 : width - 5, 0, 5, height);
+        }
+      }
+
+      if (active || warning) {
+        const arrowCount = active ? 4 : 2;
+        const spacing = (height - 210) / Math.max(1, arrowCount - 1);
+        ctx.strokeStyle = active
+          ? `rgba(215, 250, 255, ${pulse.toFixed(2)})`
+          : `rgba(255, 202, 107, ${pulse.toFixed(2)})`;
+        ctx.lineWidth = active ? 2 : 2.5;
+
+        for (let index = 0; index < arrowCount; index += 1) {
+          const y = 110 + spacing * index + Math.sin(time * 5 + index) * 3;
+          const startX = dir > 0 ? 15 : width - 15;
+          const tipX = startX + dir * (active ? 25 : 20);
+          ctx.beginPath();
+          ctx.moveTo(startX, y);
+          ctx.lineTo(tipX, y);
+          ctx.lineTo(tipX - dir * 8, y - 6);
+          ctx.moveTo(tipX, y);
+          ctx.lineTo(tipX - dir * 8, y + 6);
+          ctx.stroke();
+        }
+
+        if (active) {
+          ctx.fillStyle = "rgba(223, 251, 255, 0.8)";
+          ctx.font = "600 11px sans-serif";
+          ctx.textAlign = dir > 0 ? "left" : "right";
+          ctx.fillText(`TOKEN WIND ${Math.round(strength)}`, dir > 0 ? 14 : width - 14, height - 18);
+        }
+      }
+
+      ctx.restore();
+    }
+
     drawAtmosphere(ctx, width, height, dt, stormActive) {
       ctx.save();
       const speedMul = stormActive ? 3.2 : 1.0;

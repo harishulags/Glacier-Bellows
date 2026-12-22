@@ -68,7 +68,9 @@
         direction: -1,
         strength: 72,
         duration: 3,
-        cycle: 13
+        cycle: 13,
+        alternateDirection: true,
+        ledgeMultiplier: 2
       },
       blocks: [
         { gx: 3, gy: 8 },
@@ -144,7 +146,9 @@
         direction: -1,
         strength: 96,
         duration: 4,
-        cycle: 11
+        cycle: 11,
+        alternateDirection: true,
+        ledgeMultiplier: 2.2
       },
       blocks: [
         { gx: 10, gy: 3 },

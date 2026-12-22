@@ -75,6 +75,12 @@
       this.tokenWindTimer = 0;
       this.tokenWindActive = false;
       this.tokenWindWarning = false;
+      this.tokenWindDirection = 0;
+      this.tokenWindStrength = 0;
+      this.tokenWindLedgeMultiplier = 1;
+      this.tokenWindLastDirection = 0;
+      this.tokenWindEvent = "";
+      this.tokenWindEventTimer = 0;
       this.tokensLost = 0;
 
       const ts = global.TILE_SIZE;
@@ -651,6 +657,8 @@
 
       this.levelTime += dt;
       this.totalTime += dt;
+      this.tokenWindEventTimer = Math.max(0, this.tokenWindEventTimer - dt);
+      if (this.tokenWindEventTimer === 0) this.tokenWindEvent = "";
       this.exhaleCooldown = Math.max(0, this.exhaleCooldown - dt);
       this.player.hurtTimer = Math.max(0, this.player.hurtTimer - dt);
       this.player.landSquash = Math.max(0, this.player.landSquash - dt * 6);
@@ -696,25 +704,50 @@
 
       const tokenWind = this.levelDef.tokenWind || null;
       if (tokenWind) {
-        const cycle = tokenWind.cycle || 12;
-        const duration = tokenWind.duration || 3;
+        const cycle = Math.max(6, tokenWind.cycle || 12);
+        const duration = clamp(tokenWind.duration || 3, 1, cycle - 1);
         const start = cycle - duration;
+        const previousActive = this.tokenWindActive;
         this.tokenWindTimer = (this.tokenWindTimer + dt) % cycle;
         this.tokenWindActive = this.tokenWindTimer >= start;
         this.tokenWindWarning = !this.tokenWindActive &&
-          this.tokenWindTimer >= start - 2;
-        this.tokenWindDirection = tokenWind.direction || 1;
-        this.tokenWindStrength = tokenWind.strength || 70;
+          this.tokenWindTimer >= Math.max(0, start - 2);
+        const baseDirection = tokenWind.direction < 0 ? -1 : 1;
+        const cycleIndex = Math.floor(this.levelTime / cycle);
+        const alternateDirection = tokenWind.alternateDirection !== false;
+        this.tokenWindDirection = alternateDirection && cycleIndex % 2 === 1
+          ? -baseDirection
+          : baseDirection;
+        this.tokenWindStrength = clamp(tokenWind.strength || 70, 0, 180);
+        this.tokenWindLedgeMultiplier = clamp(tokenWind.ledgeMultiplier || 2, 1, 3);
+
+        if (this.tokenWindActive && !previousActive) {
+          this.tokenWindEvent = this.tokenWindLastDirection &&
+            this.tokenWindDirection !== this.tokenWindLastDirection
+            ? "SHIFT"
+            : "START";
+          this.tokenWindEventTimer = 1.1;
+          if (this.tokenWindEvent === "SHIFT") {
+            global.GlacierAudio.tokenWindShift();
+          } else {
+            global.GlacierAudio.tokenWindStart();
+          }
+          this.tokenWindLastDirection = this.tokenWindDirection;
+        } else if (!this.tokenWindActive && previousActive) {
+          this.tokenWindEvent = "END";
+          this.tokenWindEventTimer = 1.1;
+          global.GlacierAudio.tokenWindEnd();
+        }
 
         if (this.tokenWindActive) {
           const direction = this.tokenWindDirection;
           const startX = direction > 0 ? 0 : this.canvas.width;
-          if (Math.random() < 0.28) {
+          if (Math.random() < 0.48) {
             this.particles.push({
               x: startX,
               y: Math.random() * this.canvas.height,
-              vx: direction * (260 + Math.random() * 180),
-              vy: (Math.random() - 0.5) * 35,
+              vx: direction * (300 + Math.random() * 220),
+              vy: (Math.random() - 0.5) * 48,
               life: 1.15,
               maxLife: 1.15,
               color: "#dffbff",
@@ -727,6 +760,9 @@
         this.tokenWindWarning = false;
         this.tokenWindDirection = 0;
         this.tokenWindStrength = 0;
+        this.tokenWindLedgeMultiplier = 1;
+        this.tokenWindEvent = "";
+        this.tokenWindEventTimer = 0;
       }
 
       // Movement input
@@ -889,13 +925,9 @@
         if (token.lost) continue;
 
         if (this.tokenWindActive && !token.falling) {
-          const gx = Math.floor(token.x / global.TILE_SIZE);
-          const gy = Math.floor(token.y / global.TILE_SIZE);
-          const exposed = this.unguardedLedgers.some(
-            (ledge) => ledge.gx === gx && ledge.gy === gy
-          ) || gx <= 1 || gx >= COLS - 2 || gy <= 1 || gy >= ROWS - 2;
-          if (exposed) {
-            token.vx += this.tokenWindDirection * this.tokenWindStrength * dt;
+          const exposure = this.getTokenWindExposure(token, this.tokenWindDirection);
+          if (exposure > 0) {
+            token.vx += this.tokenWindDirection * this.tokenWindStrength * exposure * dt;
           }
         }
 
@@ -930,7 +962,8 @@
         const previousX = token.x;
         if (!this.tokenIsBlockedAt(token, nx, token.y)) {
           token.x = nx;
-          if (nx !== previousX && this.tokenIsUnsupported(token.x, token.y)) {
+          if (nx !== previousX &&
+            this.tokenIsUnsupported(token.x, token.y, previousX, token.y)) {
             this.beginTokenFall(token);
             continue;
           }
@@ -942,7 +975,8 @@
         if (!this.tokenIsBlockedAt(token, token.x, ny)) {
           const previousY = token.y;
           token.y = ny;
-          if (ny !== previousY && this.tokenIsUnsupported(token.x, token.y)) {
+          if (ny !== previousY &&
+            this.tokenIsUnsupported(token.x, token.y, token.x, previousY)) {
             this.beginTokenFall(token);
             continue;
           }
@@ -1283,7 +1317,7 @@
       );
     }
 
-    tokenIsUnsupported(x, y) {
+    tokenIsUnsupported(x, y, fromX, fromY) {
       const gx = Math.floor(x / global.TILE_SIZE);
       const gy = Math.floor(y / global.TILE_SIZE);
       const onBridge = this.bridges.some((bridge) =>
@@ -1291,8 +1325,44 @@
         bridge.cells.some((cell) => cell.gx === gx && cell.gy === gy)
       );
       if (onBridge) return false;
-      return this.tileAtPixel(x, y) === "CREVASSE" ||
-        this.unguardedLedgers.some((ledge) => ledge.gx === gx && ledge.gy === gy);
+      if (this.tileAtPixel(x, y) === "CREVASSE") return true;
+      const onUnguardedLedger = this.unguardedLedgers.some(
+        (ledge) => ledge.gx === gx && ledge.gy === gy
+      );
+      if (!onUnguardedLedger) return false;
+      const fromGx = Math.floor(fromX / global.TILE_SIZE);
+      const fromGy = Math.floor(fromY / global.TILE_SIZE);
+      return fromGx !== gx || fromGy !== gy;
+    }
+
+    getTokenWindExposure(token, direction) {
+      if (!direction) return 0;
+      const gx = Math.floor(token.x / global.TILE_SIZE);
+      const gy = Math.floor(token.y / global.TILE_SIZE);
+      const isExposedCell = (cellX, cellY) => {
+        if (cellX < 0 || cellX >= COLS || cellY < 0 || cellY >= ROWS) return false;
+        const guardedByBridge = this.bridges.some((bridge) =>
+          bridge.active &&
+          bridge.cells.some((cell) => cell.gx === cellX && cell.gy === cellY)
+        );
+        if (guardedByBridge) return false;
+        return this.tileAtPixel(
+          cellX * global.TILE_SIZE + global.TILE_SIZE / 2,
+          cellY * global.TILE_SIZE + global.TILE_SIZE / 2
+        ) === "CREVASSE" || this.unguardedLedgers.some(
+          (ledge) => ledge.gx === cellX && ledge.gy === cellY
+        );
+      };
+
+      for (let distance = 1; distance <= 2; distance += 1) {
+        if (isExposedCell(gx + direction * distance, gy)) {
+          return distance === 1
+            ? this.tokenWindLedgeMultiplier
+            : 1 + (this.tokenWindLedgeMultiplier - 1) * 0.65;
+        }
+      }
+
+      return isExposedCell(gx, gy) ? 1 : 0;
     }
 
     beginTokenFall(token) {
@@ -1429,6 +1499,8 @@
           tokenWindWarning: this.tokenWindWarning,
           tokenWindDirection: this.tokenWindDirection || 0,
           tokenWindStrength: this.tokenWindStrength || 0,
+          tokenWindEvent: this.tokenWindEvent,
+          tokenWindEventTimer: this.tokenWindEventTimer,
           tokensLost: this.tokensLost,
           exitUnlocked: this.exitUnlocked,
           stormActive: this.stormActive,
@@ -1497,6 +1569,18 @@
       ctx.globalAlpha = 1;
       art.drawWindWarning(ctx, this.canvas.width, this.canvas.height, this.time, this.gustWarning, this.stormActive);
       art.drawAtmosphere(ctx, this.canvas.width, this.canvas.height, this.lastDt, this.stormActive);
+      art.drawTokenWind(
+        ctx,
+        this.canvas.width,
+        this.canvas.height,
+        this.time,
+        this.tokenWindActive,
+        this.tokenWindWarning,
+        this.tokenWindDirection,
+        this.tokenWindStrength,
+        this.tokenWindEvent,
+        this.tokenWindEventTimer
+      );
     }
   }
 

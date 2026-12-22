@@ -2,7 +2,7 @@
 
 A 2D space-themed puzzle and survival game set in alpine icefields.
 
-## Phase 14 Scope
+## Phase 15 Scope
 - **Core Concept & Design**: Defined in [docs/CONCEPT.md](docs/CONCEPT.md).
 - **Two Playable Levels**:
   1. **Level 1 — Frostbite Ridge**: Bellows mastery, ice-block sliding, rune switches, and thermal brazier melting.
@@ -18,6 +18,7 @@ A 2D space-themed puzzle and survival game set in alpine icefields.
 - **Pressure Network**: Compressed air is bounded from 0–100%, then consumed over time as airflow is shared with linked hearths, bridge connections, and push lanes. Per-assembly pressure/flow meters and a campaign airflow indicator show the live supply.
 - **Linked Hearth Temperatures**: Each hearth has an individual 0–100° temperature and 70–90° operating range. Connected networks share airflow and progress only while every member is in range together; temperature readouts, high/low warnings, status visuals, and network completion feedback are shown live.
 - **Lightweight Tokens**: Procedural crystal tokens respond to exhale and exposed-cell wind, collide with solid tiles, blocks, and one another, and remain stable on safe ground. A token falls only after moving into a crevasse or unguarded ledge; its shrinking spin, impact/fall sounds, loss particles, and HUD counter communicate collisions and loss.
+- **Periodic Token Wind**: Level-tuned gusts cycle with warning cues, alternate direction between events, and apply force only to tokens exposed on or near unguarded ledges. Stronger ledge-ahead pressure combines with token collision/fall physics; protected tokens remain undisturbed. Animated wind arrows, gust-transition messages, particles, and start/shift/end audio communicate the current direction and strength.
 
 ## Controls
 - **Move**: `W A S D` or `Arrow Keys`

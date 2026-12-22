@@ -13,6 +13,7 @@
   const tokenWindPill = document.getElementById("tokenWindPill");
   const tokenLostPill = document.getElementById("tokenLostPill");
   const hearthCount = document.getElementById("hearthCount");
+  const hearthNetworkSummary = document.getElementById("hearthNetworkSummary");
   const hearthList = document.getElementById("hearthList");
   const hintText = document.getElementById("hintText");
   const tutorialBanner = document.getElementById("tutorialBanner");
@@ -32,8 +33,11 @@
   const loseReason = document.getElementById("loseReason");
   const victoryStats = document.getElementById("victoryStats");
 
-  function syncHearthHud(hearths, completed, required) {
+  function syncHearthHud(hearths, completed, required, inRange, networksComplete, networksRequired) {
     hearthCount.textContent = `${completed}/${required}`;
+    hearthNetworkSummary.textContent =
+      `IN RANGE ${inRange}/${required} · NETWORKS ${networksComplete}/${networksRequired} SECURED`;
+    hearthNetworkSummary.classList.toggle("network-ready", inRange === required);
 
     while (hearthList.children.length < hearths.length) {
       const row = document.createElement("div");
@@ -53,13 +57,19 @@
       const meter = document.createElement("div");
       meter.className = "hearth-meter";
       meter.setAttribute("role", "img");
+      const rangeBand = document.createElement("span");
+      rangeBand.className = "hearth-range-band";
+      rangeBand.setAttribute("aria-hidden", "true");
       const fill = document.createElement("div");
       fill.className = "hearth-meter-fill";
       fill.setAttribute("aria-hidden", "true");
-      const threshold = document.createElement("span");
-      threshold.className = "hearth-threshold";
-      threshold.setAttribute("aria-hidden", "true");
-      meter.append(fill, threshold);
+      const lowerThreshold = document.createElement("span");
+      lowerThreshold.className = "hearth-threshold lower";
+      lowerThreshold.setAttribute("aria-hidden", "true");
+      const upperThreshold = document.createElement("span");
+      upperThreshold.className = "hearth-threshold upper";
+      upperThreshold.setAttribute("aria-hidden", "true");
+      meter.append(rangeBand, fill, lowerThreshold, upperThreshold);
       row.append(heading, status, meter);
       hearthList.append(row);
     }
@@ -75,21 +85,25 @@
         COOLING: "Cooling",
         STABLE: "Temperature Stable",
         LOW: "Temperature Too Low",
+        OVERHEATED: "Temperature Too High",
         COMPLETED: "Required Temperature Reached"
       }[hearth.status] || hearth.status;
-      const detail = hearth.status === "LOW" ? ` · ${hearth.thermalMode.toLowerCase()}` : "";
-      const thresholdReached = hearth.requiredReached && !hearth.completed
-        ? " · Required Temperature Reached"
-        : "";
-      const target = hearth.completed ? "" : ` · Target ${hearth.requiredTemp}°`;
-      status.textContent = hearth.completed && !hearth.lowWarning
+      const outOfRange = hearth.status === "LOW" || hearth.status === "OVERHEATED";
+      const detail = outOfRange ? ` · ${hearth.thermalMode.toLowerCase()}` : "";
+      const rangeLabel = hearth.inRange && !hearth.completed ? "IN RANGE · " : "";
+      const target = `${hearth.requiredTemp}-${hearth.maxRequiredTemp}°`;
+      status.textContent = hearth.completed && hearth.inRange
         ? statusText
-        : `${statusText}${detail}${thresholdReached}${target}${hearth.completed ? "" : ` · ${progress}/5s`}`;
+        : `${rangeLabel}${statusText}${detail} · ${target}${hearth.completed ? " · SECURED" : ` · ${progress}/5s`}`;
       const statusClass = hearth.status === "LOW"
         ? "low"
-        : hearth.status === "COMPLETED"
+        : hearth.status === "OVERHEATED"
+          ? "overheated"
+          : hearth.completed && hearth.inRange
           ? "completed"
-          : hearth.status.toLowerCase();
+          : hearth.inRange
+            ? "in-range"
+            : hearth.status.toLowerCase();
       status.className = `hearth-state ${statusClass}`;
       const fill = row.querySelector(".hearth-meter-fill");
       fill.style.width = `${hearth.temperature}%`;
@@ -97,11 +111,15 @@
       const meter = row.querySelector(".hearth-meter");
       meter.setAttribute(
         "aria-label",
-        `${hearth.temperature} degrees; required temperature ${hearth.requiredTemp} degrees`
+        `${hearth.temperature} degrees; required range ${hearth.requiredTemp} to ${hearth.maxRequiredTemp} degrees`
       );
-      const threshold = row.querySelector(".hearth-threshold");
-      threshold.style.left = `${(hearth.requiredTemp / hearth.maxTemperature) * 100}%`;
-      threshold.title = `Required temperature: ${hearth.requiredTemp}°`;
+      const rangeBand = row.querySelector(".hearth-range-band");
+      rangeBand.style.left = `${(hearth.requiredTemp / hearth.maxTemperature) * 100}%`;
+      rangeBand.style.width = `${((hearth.maxRequiredTemp - hearth.requiredTemp) / hearth.maxTemperature) * 100}%`;
+      row.querySelector(".hearth-threshold.lower").style.left =
+        `${(hearth.requiredTemp / hearth.maxTemperature) * 100}%`;
+      row.querySelector(".hearth-threshold.upper").style.left =
+        `${(hearth.maxRequiredTemp / hearth.maxTemperature) * 100}%`;
     });
 
     while (hearthList.children.length > hearths.length) {
@@ -123,7 +141,14 @@
       warmthBar.style.width = `${hud.warmth}%`;
       pressureValue.textContent = `${hud.pressure}%`;
       pressureBar.style.width = `${hud.pressure}%`;
-      syncHearthHud(hud.hearths, hud.hearthsComplete, hud.hearthsRequired);
+      syncHearthHud(
+        hud.hearths,
+        hud.hearthsComplete,
+        hud.hearthsRequired,
+        hud.hearthsInRange,
+        hud.hearthNetworksComplete,
+        hud.hearthNetworksRequired
+      );
       objectivePill.textContent = hud.exitUnlocked
         ? "Pod Unlocked!"
         : `Plates: ${hud.platesActive}/${hud.platesTotal} · Hearths: ${hud.hearthsComplete}/${hud.hearthsRequired}`;

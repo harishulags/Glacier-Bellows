@@ -22,7 +22,7 @@
       id: 1,
       name: "Sector 1: Frostbite Ridge",
       subtitle: "Puzzle & Bellows Mastery",
-      hint: "Hold E or click a linked bellows, then release to heat its Hearth; keep airflow up and place blocks on the Rune Plates.",
+      hint: "Hold E or click a linked bellows, then release to distribute airflow; keep both linked Hearths between 70° and 90° together and place blocks on the Rune Plates.",
       hasStorm: true,
       gustCycle: 16,
       gustDuration: 3,
@@ -50,8 +50,8 @@
         { gx: 15, gy: 4 }
       ],
       braziers: [
-        { gx: 6, gy: 4, meltRadius: 155, name: "Ridge Hearth", required: true, requiredTemp: 70, stoked: false },
-        { gx: 13, gy: 6, meltRadius: 140, name: "Relay Hearth", required: true, requiredTemp: 70, stoked: false }
+        { gx: 6, gy: 4, meltRadius: 155, name: "Ridge Hearth", required: true, requiredTemp: 70, maxRequiredTemp: 90, stoked: false },
+        { gx: 13, gy: 6, meltRadius: 140, name: "Relay Hearth", required: true, requiredTemp: 70, maxRequiredTemp: 90, stoked: false }
       ],
       bellowsAssemblies: [
         { gx: 5, gy: 4, dir: { x: 1, y: 0 }, linkedBrazier: 0, linkedHearths: [0, 1] },
@@ -85,7 +85,7 @@
       id: 2,
       name: "Sector 2: Starfall Crevasse",
       subtitle: "Survival & Storm Gauntlet",
-      hint: "Cross Cracked Ice, inflate the bridge with a charged bellows release, repel Cryo-Wisps, and maintain both Hearths.",
+      hint: "Cross Cracked Ice, inflate the bridge, repel Cryo-Wisps, and keep both linked Hearths between 70° and 90° together.",
       hasStorm: true,
       gustCycle: 11,
       gustDuration: 4,
@@ -113,8 +113,8 @@
         { gx: 15, gy: 9 }
       ],
       braziers: [
-        { gx: 3, gy: 5, meltRadius: 135, name: "Crevasse Hearth", required: true, requiredTemp: 70, stoked: false },
-        { gx: 14, gy: 6, meltRadius: 165, name: "Starfall Hearth", required: true, requiredTemp: 70, stoked: false }
+        { gx: 3, gy: 5, meltRadius: 135, name: "Crevasse Hearth", required: true, requiredTemp: 70, maxRequiredTemp: 90, stoked: false },
+        { gx: 14, gy: 6, meltRadius: 165, name: "Starfall Hearth", required: true, requiredTemp: 70, maxRequiredTemp: 90, stoked: false }
       ],
       bellowsAssemblies: [
         { gx: 2, gy: 5, dir: { x: 1, y: 0 }, linkedBrazier: 0, linkedBridge: 0, linkedHearths: [0, 1] },

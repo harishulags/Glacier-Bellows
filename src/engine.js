@@ -106,11 +106,20 @@
           MIN_HEARTH_TEMP,
           MAX_HEARTH_TEMP
         );
-        const requiredTemp = typeof b.requiredTemp === "number"
-          ? b.requiredTemp
-          : REQUIRED_HEARTH_TEMP;
+        const requiredTemp = clamp(
+          typeof b.requiredTemp === "number" ? b.requiredTemp : REQUIRED_HEARTH_TEMP,
+          MIN_HEARTH_TEMP,
+          MAX_HEARTH_TEMP
+        );
+        const maxRequiredTemp = clamp(
+          typeof b.maxRequiredTemp === "number" ? b.maxRequiredTemp : MAX_HEARTH_TEMP,
+          requiredTemp,
+          MAX_HEARTH_TEMP
+        );
         const lowTemp = typeof b.lowTemp === "number" ? b.lowTemp : HEARTH_LOW_TEMP;
         const lowWarning = b.required !== false && temp < requiredTemp;
+        const highWarning = b.required !== false && temp > maxRequiredTemp;
+        const inRange = temp >= requiredTemp && temp <= maxRequiredTemp;
 
         return {
           gx: b.gx,
@@ -122,15 +131,19 @@
           minTemp: MIN_HEARTH_TEMP,
           maxTemp: MAX_HEARTH_TEMP,
           requiredTemp,
+          maxRequiredTemp,
           lowTemp,
           stoked: temp >= lowTemp,
+          inRange,
+          airflowStrength: 0,
           completed: false,
           maintenanceProgress: 0,
           wasActivated: Boolean(b.stoked) || temp > MIN_HEARTH_TEMP,
           heatBuffer: 0,
           thermalMode: "STABLE",
-          status: lowWarning ? "LOW" : "STABLE",
-          lowWarning
+          status: lowWarning ? "LOW" : highWarning ? "OVERHEATED" : "STABLE",
+          lowWarning,
+          highWarning
         };
       });
       this.bellowsAssemblies = (def.bellowsAssemblies || []).map((a) => ({
@@ -150,6 +163,7 @@
         state: "IDLE",
         releaseFlash: 0
       }));
+      this.hearthGroups = this.createHearthGroups();
       this.bridges = (def.bridges || []).map((bridge) => {
         const source = this.bellowsAssemblies[bridge.assemblyIndex];
         return {
@@ -325,6 +339,47 @@
       return typeof assembly.linkedBrazier === "number"
         ? [assembly.linkedBrazier]
         : [];
+    }
+
+    createHearthGroups() {
+      const requiredIndexes = this.braziers
+        .map((brazier, index) => brazier.required ? index : -1)
+        .filter((index) => index >= 0);
+      const parent = new Map(requiredIndexes.map((index) => [index, index]));
+      const find = (index) => {
+        const root = parent.get(index);
+        if (root !== index) {
+          parent.set(index, find(root));
+        }
+        return parent.get(index);
+      };
+      const union = (left, right) => {
+        const leftRoot = find(left);
+        const rightRoot = find(right);
+        if (leftRoot !== rightRoot) parent.set(rightRoot, leftRoot);
+      };
+
+      for (const assembly of this.bellowsAssemblies) {
+        const linked = this.getLinkedHearthIndexes(assembly)
+          .filter((index) => parent.has(index));
+        for (let index = 1; index < linked.length; index += 1) {
+          union(linked[0], linked[index]);
+        }
+      }
+
+      const groupsByRoot = new Map();
+      for (const index of requiredIndexes) {
+        const root = find(index);
+        if (!groupsByRoot.has(root)) groupsByRoot.set(root, []);
+        groupsByRoot.get(root).push(index);
+      }
+
+      return Array.from(groupsByRoot.values()).map((hearthIndexes, id) => ({
+        id,
+        hearthIndexes,
+        maintenanceProgress: 0,
+        completed: false
+      }));
     }
 
     beginBellowsPump(source = "keyboard", assembly = this.findNearestBellows(68)) {
@@ -1095,6 +1150,7 @@
       for (let index = 0; index < this.braziers.length; index += 1) {
         const brazier = this.braziers[index];
         const previousTemp = brazier.temp;
+        const wasInRange = brazier.inRange;
         let linkedFlow = 0;
         for (const assembly of this.bellowsAssemblies) {
           if (!this.getLinkedHearthIndexes(assembly).includes(index)) continue;
@@ -1103,6 +1159,7 @@
         }
         const airflowStrength = clamp(linkedFlow / MAX_PRESSURE, 0, 1);
         const airflowSufficient = airflowStrength >= MIN_HEARTH_AIRFLOW;
+        brazier.airflowStrength = airflowStrength;
         const impulseHeat = Math.min(brazier.heatBuffer, HEARTH_HEATING_RATE * dt);
         brazier.heatBuffer -= impulseHeat;
 
@@ -1124,6 +1181,8 @@
           );
         }
         brazier.stoked = brazier.temp >= brazier.lowTemp;
+        brazier.inRange = brazier.temp >= brazier.requiredTemp &&
+          brazier.temp <= brazier.maxRequiredTemp;
 
         if (previousTemp < brazier.lowTemp && brazier.temp >= brazier.lowTemp) {
           const bx = brazier.gx * global.TILE_SIZE + global.TILE_SIZE / 2;
@@ -1147,31 +1206,15 @@
           brazier.thermalMode = nextThermalMode;
         }
 
-        const requiredReached = brazier.temp >= brazier.requiredTemp;
-        if (brazier.required && previousTemp >= brazier.requiredTemp && !requiredReached) {
-          global.GlacierAudio.hearthWarning();
-        }
-        if (brazier.required && previousTemp < brazier.requiredTemp && requiredReached) {
-          global.GlacierAudio.hearthRequired();
-        }
-
-        if (!brazier.completed) {
-          if (airflowSufficient && requiredReached) {
-            brazier.maintenanceProgress += dt;
-            if (brazier.maintenanceProgress >= 5) {
-              brazier.completed = true;
-            }
+        if (brazier.required && wasInRange !== brazier.inRange) {
+          if (brazier.inRange) {
+            global.GlacierAudio.hearthRequired();
+          } else if (brazier.temp > brazier.maxRequiredTemp) {
+            global.GlacierAudio.hearthOverheat();
           } else {
-            brazier.maintenanceProgress = Math.max(0, brazier.maintenanceProgress - dt * 0.5);
+            global.GlacierAudio.hearthWarning();
           }
         }
-
-        brazier.lowWarning = brazier.required && !requiredReached;
-        brazier.status = brazier.lowWarning
-          ? "LOW"
-          : brazier.completed
-            ? "COMPLETED"
-            : nextThermalMode;
 
         if (brazier.required && brazier.wasActivated && !brazier.completed && brazier.temp <= 0) {
           this.triggerLose(
@@ -1179,6 +1222,50 @@
             `${brazier.name} cooled completely before its temperature objective was secured.`
           );
           return;
+        }
+      }
+
+      this.updateHearthGroups(dt);
+      for (const brazier of this.braziers) {
+        brazier.lowWarning = brazier.required && brazier.temp < brazier.requiredTemp;
+        brazier.highWarning = brazier.required && brazier.temp > brazier.maxRequiredTemp;
+        brazier.status = brazier.lowWarning
+          ? "LOW"
+          : brazier.highWarning
+            ? "OVERHEATED"
+            : brazier.completed
+              ? "COMPLETED"
+              : brazier.thermalMode;
+      }
+    }
+
+    updateHearthGroups(dt) {
+      for (const group of this.hearthGroups) {
+        const hearths = group.hearthIndexes.map((index) => this.braziers[index]);
+        const allInRange = hearths.every((hearth) => hearth.inRange);
+        const allHaveAirflow = hearths.every(
+          (hearth) => hearth.airflowStrength >= MIN_HEARTH_AIRFLOW
+        );
+
+        if (!group.completed) {
+          group.maintenanceProgress = allInRange && allHaveAirflow
+            ? Math.min(5, group.maintenanceProgress + dt)
+            : 0;
+
+          if (group.maintenanceProgress >= 5) {
+            group.completed = true;
+            global.GlacierAudio.linkedHearthsComplete();
+            for (const hearth of hearths) {
+              const x = hearth.gx * global.TILE_SIZE + global.TILE_SIZE / 2;
+              const y = hearth.gy * global.TILE_SIZE + global.TILE_SIZE / 2;
+              this.spawnParticles(x, y, -Math.PI / 2, Math.PI * 2, 95, 20, "#5cf2a7", 0.7);
+            }
+          }
+        }
+
+        for (const hearth of hearths) {
+          hearth.completed = group.completed;
+          hearth.maintenanceProgress = group.completed ? 5 : group.maintenanceProgress;
         }
       }
     }
@@ -1242,6 +1329,7 @@
       if (this.callbacks.onHud) {
         const activeCount = this.plates.filter((p) => p.active).length;
         const requiredHearths = this.braziers.filter((br) => br.required);
+        const hearthsInRange = requiredHearths.filter((br) => br.inRange).length;
         const totalFlowPressure = this.bellowsAssemblies.reduce(
           (total, assembly) => total + assembly.flowPressure,
           0
@@ -1263,13 +1351,20 @@
             thermalMode: br.thermalMode,
             completed: br.completed,
             required: br.required,
+            inRange: br.inRange,
             progress: br.maintenanceProgress,
             requiredTemp: br.requiredTemp,
+            maxRequiredTemp: br.maxRequiredTemp,
+            airflowStrength: br.airflowStrength,
             lowWarning: br.lowWarning,
+            highWarning: br.highWarning,
             requiredReached: br.temp >= br.requiredTemp
           })),
           hearthsComplete: requiredHearths.filter((br) => br.completed).length,
           hearthsRequired: requiredHearths.length,
+          hearthsInRange,
+          hearthNetworksComplete: this.hearthGroups.filter((group) => group.completed).length,
+          hearthNetworksRequired: this.hearthGroups.length,
           airflowActive: totalFlowPressure > 0,
           airflowPercent: totalPressureCapacity
             ? Math.round((totalFlowPressure / totalPressureCapacity) * 100)

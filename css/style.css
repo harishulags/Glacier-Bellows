@@ -253,6 +253,19 @@ body {
   font-size: 11px;
 }
 
+.hearth-network-summary {
+  margin: -2px 0 7px;
+  color: #ff9eb1;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: color 0.15s;
+}
+
+.hearth-network-summary.network-ready {
+  color: var(--success);
+}
+
 .hearth-list {
   display: flex;
   flex-direction: column;
@@ -301,8 +314,17 @@ body {
   color: var(--success);
 }
 
+.hearth-state.in-range {
+  color: #9effd8;
+}
+
 .hearth-state.low {
   color: #ff7b93;
+  animation: lowHearthPulse 0.8s infinite alternate;
+}
+
+.hearth-state.overheated {
+  color: #ff9f43;
   animation: lowHearthPulse 0.8s infinite alternate;
 }
 
@@ -326,16 +348,26 @@ body {
   transition: width 0.15s linear;
 }
 
-.hearth-threshold {
+.hearth-range-band {
   position: absolute;
   z-index: 1;
+  top: 0;
+  bottom: 0;
+  background: rgba(92, 242, 167, 0.2);
+  transition: left 0.15s linear, width 0.15s linear;
+  pointer-events: none;
+}
+
+.hearth-threshold {
+  position: absolute;
+  z-index: 2;
   top: -1px;
   bottom: -1px;
   width: 2px;
   background: #fff3c4;
   box-shadow: 0 0 4px rgba(255, 209, 102, 0.85);
   transform: translateX(-1px);
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .hearth-meter-fill.heating {
@@ -351,8 +383,16 @@ body {
   background: var(--success);
 }
 
+.hearth-meter-fill.in-range {
+  background: linear-gradient(90deg, #31b982, #8cf0bd);
+}
+
 .hearth-meter-fill.low {
   background: linear-gradient(90deg, #ff5c7c, #ff9eb1);
+}
+
+.hearth-meter-fill.overheated {
+  background: linear-gradient(90deg, #ff9f43, #ff5c7c);
 }
 
 #gameCanvas {

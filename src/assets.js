@@ -422,6 +422,8 @@
       const ratio = Math.max(0, Math.min(1, temp / 100));
       const status = brazier.status || (brazier.completed ? "COMPLETED" : "STABLE");
       const heatColor = status === "LOW" ? "#ff5c7c" :
+        status === "OVERHEATED" ? "#ff9f43" :
+        brazier.inRange ? "#5cf2a7" :
         status === "HEATING" ? "#ffb347" :
         status === "COMPLETED" ? "#5cf2a7" :
         "#72c9e8";
@@ -430,7 +432,10 @@
       // Heat / melt aura
       const radius = brazier.stoked ? brazier.meltRadius : 72;
       const aura = ctx.createRadialGradient(cx, cy, 6, cx, cy, radius);
-      aura.addColorStop(0, `rgba(${status === "LOW" ? "255, 92, 124" : "255, 168, 64"}, ${0.08 + ratio * 0.36})`);
+      const auraColor = status === "LOW" ? "255, 92, 124" :
+        status === "OVERHEATED" ? "255, 159, 67" :
+        "255, 168, 64";
+      aura.addColorStop(0, `rgba(${auraColor}, ${0.08 + ratio * 0.36})`);
       aura.addColorStop(1, "rgba(255, 130, 64, 0)");
       ctx.fillStyle = aura;
       ctx.beginPath();
@@ -483,8 +488,10 @@
       ctx.fill();
 
       // Hearth Temperature Indicator Bar & Status Label
-      if (status === "LOW") {
-        ctx.strokeStyle = Math.floor(time * 6) % 2 === 0 ? "#ff5c7c" : "#ff9eb1";
+      if (status === "LOW" || status === "OVERHEATED") {
+        ctx.strokeStyle = status === "LOW"
+          ? (Math.floor(time * 6) % 2 === 0 ? "#ff5c7c" : "#ff9eb1")
+          : (Math.floor(time * 6) % 2 === 0 ? "#ff9f43" : "#ffd166");
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(cx, cy, 23, 0, Math.PI * 2);
@@ -498,20 +505,30 @@
       ctx.fillStyle = "rgba(6, 14, 28, 0.88)";
       ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
 
+      const requiredTemp = typeof brazier.requiredTemp === "number" ? brazier.requiredTemp : 70;
+      const maxRequiredTemp = typeof brazier.maxRequiredTemp === "number" ? brazier.maxRequiredTemp : 100;
+      ctx.fillStyle = "rgba(92, 242, 167, 0.32)";
+      ctx.fillRect(
+        bx + barW * requiredTemp / 100,
+        by,
+        barW * (maxRequiredTemp - requiredTemp) / 100,
+        barH
+      );
       ctx.fillStyle = heatColor;
       ctx.fillRect(bx, by, barW * ratio, barH);
       ctx.strokeStyle = "rgba(210, 240, 255, 0.6)";
       ctx.lineWidth = 1;
       ctx.strokeRect(bx - 1, by - 1, barW + 2, barH + 2);
-      const requiredTemp = typeof brazier.requiredTemp === "number" ? brazier.requiredTemp : 70;
-      const targetX = bx + barW * requiredTemp / 100;
       ctx.fillStyle = "#fff3c4";
-      ctx.fillRect(targetX - 1, by - 2, 2, barH + 4);
+      ctx.fillRect(bx + barW * requiredTemp / 100 - 1, by - 2, 2, barH + 4);
+      ctx.fillRect(bx + barW * maxRequiredTemp / 100 - 1, by - 2, 2, barH + 4);
 
       ctx.font = "bold 9px Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillStyle = status === "LOW" && Math.floor(time * 6) % 2 === 0 ? "#ff7b93" : heatColor;
-      const statusLabel = status === "COMPLETED" ? "TARGET" : status;
+      ctx.fillStyle = status === "LOW" || status === "OVERHEATED"
+        ? (Math.floor(time * 6) % 2 === 0 ? heatColor : "#fff3c4")
+        : heatColor;
+      const statusLabel = status === "COMPLETED" ? "TARGET" : brazier.inRange ? "IN RANGE" : status;
       const label = `${Math.round(temp)}° ${statusLabel}`;
       ctx.fillText(label, cx, by - 4);
       ctx.restore();
@@ -552,19 +569,39 @@
         ctx.globalAlpha = 1;
       }
 
-      if (assembly.airflowTimer > 0) {
+      if (linkedHearths.length) {
+        const flowShare = Math.min(1, assembly.flowPressure / (100 * linkedHearths.length));
         ctx.save();
-        ctx.setLineDash([4, 5]);
-        ctx.strokeStyle = "rgba(92, 242, 167, 0.48)";
+        ctx.setLineDash(assembly.flowPressure > 0 ? [5, 5] : [2, 6]);
+        ctx.lineDashOffset = -time * 18;
         ctx.lineWidth = 1.5;
-        for (const hearth of linkedHearths) {
+        linkedHearths.forEach((hearth, index) => {
           const hx = hearth.gx * TILE_SIZE + TILE_SIZE / 2;
           const hy = hearth.gy * TILE_SIZE + TILE_SIZE / 2;
+          ctx.strokeStyle = assembly.flowPressure > 0
+            ? `rgba(92, 242, 167, ${0.3 + flowShare * 0.55})`
+            : "rgba(124, 198, 225, 0.24)";
           ctx.beginPath();
           ctx.moveTo(cx, cy);
           ctx.lineTo(hx, hy);
           ctx.stroke();
-        }
+
+          if (assembly.flowPressure > 0) {
+            const progress = (time * 0.65 + index / linkedHearths.length) % 1;
+            ctx.globalAlpha = 0.45 + flowShare * 0.55;
+            ctx.fillStyle = "#baffde";
+            ctx.beginPath();
+            ctx.arc(
+              cx + (hx - cx) * progress,
+              cy + (hy - cy) * progress,
+              2 + flowShare * 1.5,
+              0,
+              Math.PI * 2
+            );
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        });
         ctx.restore();
       }
 

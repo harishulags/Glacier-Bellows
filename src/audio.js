@@ -129,6 +129,16 @@
       this.playTone(220, 0.24, "triangle", 0.09, 110);
     }
 
+    hearthOverheat() {
+      this.playTone(440, 0.22, "sawtooth", 0.08, 180);
+    }
+
+    linkedHearthsComplete() {
+      [523.25, 659.25, 783.99].forEach((note, index) => {
+        setTimeout(() => this.playTone(note, 0.2, "triangle", 0.1), index * 75);
+      });
+    }
+
     melt() {
       this.playNoise(0.26, 1800, 0.1);
     }

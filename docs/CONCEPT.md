@@ -68,10 +68,10 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 
 ## 7. Forge Hearth Temperature & Maintenance
 - Each sector contains multiple linked forge hearths, each with its own 0–100° temperature indicator and objective status.
-- Operating a nearby Bellows Assembly with `E` starts airflow into its linked hearth. Sustained airflow raises temperature; without airflow, hearths cool (faster during a storm).
+- Operating a nearby Bellows Assembly with `E` distributes airflow across its linked hearths. Sustained airflow raises their temperatures; without airflow, hearths cool (faster during a storm).
 - Each hearth stores its own temperature from 0° to 100°. Sufficient linked airflow heats it gradually; insufficient airflow cools it, with storms accelerating the cooling rate.
-- Maintain each required hearth at its 70° target with sufficient airflow for five seconds to complete its objective. The HUD shows live temperature, a marked target, heating/cooling/stable states, low-temperature warnings, and maintenance progress.
-- Visual flame and gauge changes accompany temperature movement. Audio cues signal heating, cooling, reaching the target, and falling below it.
+- Keep each required hearth within its configured 70–90° range with sufficient airflow for five seconds simultaneously across its connected network. If any linked hearth leaves its range, the network's shared hold resets.
+- The HUD shows each live temperature and target range plus the overall count in range and secured. Visual flame, gauge, and network-flow changes accompany temperature movement; audio signals range entry, range failure, and network completion.
 - The extraction pod requires every Rune Plate and every required hearth objective. If an activated, incomplete hearth cools to 0°, the sector fails; restart the sector or retry from the failure screen.
 
 ## 8. Crevasse-Bridge Bellows Assemblies
@@ -89,10 +89,11 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 - Airflow powers linked hearth heating, bridge connection visuals, and the assembly's block-pushing lane; connected output and heating strength scale with remaining supply.
 - The assembly shows separate live stored-pressure and airflow meters. A HUD airflow indicator reports the average available supply across assemblies.
 
-## 12. Linked Hearth Temperature Management
-- Every assembly can distribute airflow between the hearths listed in its linked-hearth network. Shared airflow is split across its connected hearths, so all linked temperatures remain visible and update together.
-- Hearth temperature is bounded between 0° and 100° with a 70° maintenance threshold. Temperature changes smoothly over time; only sufficient airflow sustains heating and objective progress.
-- Each hearth separately reports HEATING, COOLING, TEMPERATURE STABLE, REQUIRED TEMPERATURE REACHED, or TEMPERATURE TOO LOW. Warning feedback identifies any required hearth below its target.
+## 12-13. Linked Hearth Temperature Management
+- Bellows assemblies form connected hearth groups from their linked-hearth lists. Overlapping assemblies join their hearths into one shared network; shared airflow is split across all hearth links while temperatures remain independent.
+- Each required hearth has a 0–100° temperature and a configured 70–90° operating range. Temperatures change gradually; sufficient airflow is required to maintain range and advance the network hold.
+- A network secures only after every linked required hearth remains in range with sufficient airflow simultaneously for five seconds. Any hearth below or above its range resets that network's progress.
+- Persistent connection lines, moving airflow particles, range markers, per-hearth warnings, a network-wide in-range count, and audio cues communicate distribution, range entry/failure, and completion.
 
 ## 14. Lightweight Gameplay Tokens
 - Each sector includes lightweight tokens with their own position and velocity. Exhale gusts can push tokens, while solid tiles and blocks stop or deflect them.

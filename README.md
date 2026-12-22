@@ -2,13 +2,13 @@
 
 A 2D space-themed puzzle and survival game set in alpine icefields.
 
-## Phase 13 Scope
+## Phase 14 Scope
 - **Core Concept & Design**: Defined in [docs/CONCEPT.md](docs/CONCEPT.md).
 - **Two Playable Levels**:
   1. **Level 1 — Frostbite Ridge**: Bellows mastery, ice-block sliding, rune switches, and thermal brazier melting.
   2. **Level 2 — Starfall Crevasse**: Cosmic storm survival, cracked ice bridges, patrolling Cryo-Wisps, and Orbital Extraction Pod activation.
 - **Core Bellows Mechanics**:
-  - **Exhale (`Left Click` / `Space`)**: Directional air gust to push Glacier Blocks, stoke Thermal Braziers, knock back Cryo-Wisps, and recoil-glide on ice.
+  - **Exhale (`Left Click` / `Space`)**: Directional air gust to push Glacier Blocks and lightweight tokens, stoke Thermal Braziers, knock back Cryo-Wisps, and recoil-glide on ice.
   - **Inhale (`Right Click` / `E` / `Shift`)**: Vacuum pull to refill Bellows Pressure, pull Glacier Blocks & Ember Shards, and brake on ice.
 - **Linked Forge Hearth Networks**: Bellows assemblies connect to one or more hearths and distribute their airflow across the network. Every hearth tracks its own temperature and target range (70–90°). Network progress counts only while every linked required hearth is in range with sufficient airflow simultaneously; leaving range resets the shared five-second hold. Hearth routes, moving airflow, per-hearth status, target ranges, and network-wide in-range/secured counts are visible during play.
 - **Temperature Feedback**: Gradual heating and cooling, low/high warnings, range-entry and range-loss audio, and a linked-network completion cue communicate hearth state. An activated, incomplete hearth that freezes still causes sector failure.
@@ -17,7 +17,7 @@ A 2D space-themed puzzle and survival game set in alpine icefields.
 - **Interactive Bellows Controls**: Hold `E` near an assembly or left-click and hold its bladder to build pressure; release to discharge into linked hearths and bridges. Pressure and compression update live.
 - **Pressure Network**: Compressed air is bounded from 0–100%, then consumed over time as airflow is shared with linked hearths, bridge connections, and push lanes. Per-assembly pressure/flow meters and a campaign airflow indicator show the live supply.
 - **Linked Hearth Temperatures**: Each hearth has an individual 0–100° temperature and 70–90° operating range. Connected networks share airflow and progress only while every member is in range together; temperature readouts, high/low warnings, status visuals, and network completion feedback are shown live.
-- **Lightweight Tokens**: Drift tokens move through exhale and periodic wind. Guarded cells keep them stable; unguarded ledges and crevasse edges make them fall and report token loss.
+- **Lightweight Tokens**: Procedural crystal tokens respond to exhale and exposed-cell wind, collide with solid tiles, blocks, and one another, and remain stable on safe ground. A token falls only after moving into a crevasse or unguarded ledge; its shrinking spin, impact/fall sounds, loss particles, and HUD counter communicate collisions and loss.
 
 ## Controls
 - **Move**: `W A S D` or `Arrow Keys`

@@ -160,6 +160,18 @@
       this.playNoise(0.18, 650, 0.07);
     }
 
+    tokenMove() {
+      this.playTone(620, 0.08, "sine", 0.035, 430);
+    }
+
+    tokenImpact() {
+      this.playTone(300, 0.1, "triangle", 0.055, 150);
+    }
+
+    tokenFall() {
+      this.playTone(480, 0.18, "sine", 0.07, 170);
+    }
+
     jump() {
       this.playTone(260, 0.13, "sine", 0.09, 480);
     }

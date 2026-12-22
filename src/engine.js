@@ -196,7 +196,9 @@
         vz: 0,
         falling: false,
         lost: false,
-        driftPhase: Math.random() * Math.PI * 2
+        driftPhase: Math.random() * Math.PI * 2,
+        motionSoundActive: false,
+        lastImpactAt: -Infinity
       }));
       this.unguardedLedgers = (def.unguardedLedgers || []).map((ledge) => ({
         gx: ledge.gx,
@@ -865,13 +867,17 @@
 
         const half = b.size / 2;
         const nx = b.x + b.vx * dt;
-        if (!this.circleHitsSolid(nx, b.y, half, true) && !this.blockHitsOther(b, nx, b.y)) {
+        if (!this.circleHitsSolid(nx, b.y, half, true) &&
+          !this.blockHitsOther(b, nx, b.y) &&
+          !this.blockHitsToken(b, nx, b.y)) {
           b.x = nx;
         } else {
           b.vx = 0;
         }
         const ny = b.y + b.vy * dt;
-        if (!this.circleHitsSolid(b.x, ny, half, true) && !this.blockHitsOther(b, b.x, ny)) {
+        if (!this.circleHitsSolid(b.x, ny, half, true) &&
+          !this.blockHitsOther(b, b.x, ny) &&
+          !this.blockHitsToken(b, b.x, ny)) {
           b.y = ny;
         } else {
           b.vy = 0;
@@ -907,7 +913,7 @@
             global.GlacierAudio.tokenLost();
             this.spawnParticles(
               token.x,
-              token.y,
+              token.y - token.z,
               0,
               Math.PI * 2,
               90,
@@ -921,41 +927,35 @@
 
         const nx = token.x + token.vx * dt;
         const ny = token.y + token.vy * dt;
-        const nextGx = Math.floor(nx / global.TILE_SIZE);
-        const nextGy = Math.floor(ny / global.TILE_SIZE);
-        const bridgeAtNext = this.bridges.some((bridge) =>
-          bridge.active &&
-          bridge.cells.some((cell) => cell.gx === nextGx && cell.gy === nextGy)
-        );
-        const nextTile = nextGx < 0 || nextGx >= COLS || nextGy < 0 || nextGy >= ROWS
-          ? "CREVASSE"
-          : bridgeAtNext
-            ? "FLOOR"
-            : this.grid[nextGy][nextGx];
-        const unguarded = this.unguardedLedgers.some(
-          (ledge) => ledge.gx === nextGx && ledge.gy === nextGy
-        ) && !this.bridges.some((bridge) =>
-          bridge.active &&
-          bridge.cells.some((cell) => cell.gx === nextGx && cell.gy === nextGy)
-        );
-
-        if (nextTile === "CREVASSE" || unguarded) {
-          token.falling = true;
-          token.vz = -35;
-          token.z = 0;
-          continue;
-        }
-
-        if (!this.isSolidTile(nextTile) && !this.circleHitsSolid(nx, token.y, token.size, false)) {
+        const previousX = token.x;
+        if (!this.tokenIsBlockedAt(token, nx, token.y)) {
           token.x = nx;
+          if (nx !== previousX && this.tokenIsUnsupported(token.x, token.y)) {
+            this.beginTokenFall(token);
+            continue;
+          }
         } else {
+          if (Math.abs(token.vx) > 25) this.playTokenImpact(token);
           token.vx = 0;
         }
-        if (!this.isSolidTile(this.tileAtPixel(token.x, ny)) &&
-          !this.circleHitsSolid(token.x, ny, token.size, false)) {
+
+        if (!this.tokenIsBlockedAt(token, token.x, ny)) {
+          const previousY = token.y;
           token.y = ny;
+          if (ny !== previousY && this.tokenIsUnsupported(token.x, token.y)) {
+            this.beginTokenFall(token);
+            continue;
+          }
         } else {
+          if (Math.abs(token.vy) > 25) this.playTokenImpact(token);
           token.vy = 0;
+        }
+
+        if (Math.hypot(token.vx, token.vy) > 28 && !token.motionSoundActive) {
+          token.motionSoundActive = true;
+          global.GlacierAudio.tokenMove();
+        } else if (Math.hypot(token.vx, token.vy) < 10) {
+          token.motionSoundActive = false;
         }
       }
 
@@ -1270,6 +1270,48 @@
       }
     }
 
+    tokenIsBlockedAt(token, x, y) {
+      if (this.circleHitsSolid(x, y, token.size, false) ||
+        this.hitsAnyBlock(x, y, token.size)) {
+        return true;
+      }
+      return this.tokens.some((other) =>
+        other !== token &&
+        !other.lost &&
+        !other.falling &&
+        dist(x, y, other.x, other.y) < token.size + other.size
+      );
+    }
+
+    tokenIsUnsupported(x, y) {
+      const gx = Math.floor(x / global.TILE_SIZE);
+      const gy = Math.floor(y / global.TILE_SIZE);
+      const onBridge = this.bridges.some((bridge) =>
+        bridge.active &&
+        bridge.cells.some((cell) => cell.gx === gx && cell.gy === gy)
+      );
+      if (onBridge) return false;
+      return this.tileAtPixel(x, y) === "CREVASSE" ||
+        this.unguardedLedgers.some((ledge) => ledge.gx === gx && ledge.gy === gy);
+    }
+
+    beginTokenFall(token) {
+      if (token.falling || token.lost) return;
+      token.falling = true;
+      token.vz = -35;
+      token.z = 0;
+      token.motionSoundActive = false;
+      global.GlacierAudio.tokenFall();
+      this.spawnParticles(token.x, token.y, -Math.PI / 2, Math.PI, 55, 7, "#a8f5ff", 0.32);
+    }
+
+    playTokenImpact(token) {
+      if (this.time - token.lastImpactAt < 0.28) return;
+      token.lastImpactAt = this.time;
+      global.GlacierAudio.tokenImpact();
+      this.spawnParticles(token.x, token.y, -Math.PI / 2, Math.PI, 35, 3, "#d9fbff", 0.18);
+    }
+
     moveCircleWithCollisions(entity, dt) {
       const nx = entity.x + entity.vx * dt;
       if (!this.circleHitsSolid(nx, entity.y, entity.radius, false) && !this.hitsAnyBlock(nx, entity.y, entity.radius)) {
@@ -1302,6 +1344,20 @@
       for (const other of this.blocks) {
         if (other === self) continue;
         if (Math.abs(nx - other.x) < self.size && Math.abs(ny - other.y) < self.size) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    blockHitsToken(block, x, y) {
+      const half = block.size / 2;
+      for (const token of this.tokens) {
+        if (token.lost || token.falling) continue;
+        const nearX = clamp(token.x, x - half, x + half);
+        const nearY = clamp(token.y, y - half, y + half);
+        if (dist(token.x, token.y, nearX, nearY) < token.size) {
+          this.playTokenImpact(token);
           return true;
         }
       }

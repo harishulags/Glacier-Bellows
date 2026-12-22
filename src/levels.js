@@ -58,7 +58,7 @@
         { gx: 12, gy: 6, dir: { x: 1, y: 0 }, linkedBrazier: 1, linkedHearths: [0, 1] }
       ],
       tokens: [
-        { id: "Ridge Drift Token", gx: 7, gy: 7 },
+        { id: "Ridge Drift Token", gx: 8, gy: 7 },
         { id: "Relay Drift Token", gx: 14, gy: 8 }
       ],
       unguardedLedgers: [
@@ -133,7 +133,7 @@
       ],
       tokens: [
         { id: "Starfall Light Token", gx: 6, gy: 6 },
-        { id: "Crevasse Light Token", gx: 16, gy: 7 }
+        { id: "Crevasse Light Token", gx: 17, gy: 7 }
       ],
       unguardedLedgers: [
         { gx: 3, gy: 6 },

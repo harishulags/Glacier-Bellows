@@ -96,8 +96,8 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 - Persistent connection lines, moving airflow particles, range markers, per-hearth warnings, a network-wide in-range count, and audio cues communicate distribution, range entry/failure, and completion.
 
 ## 14. Lightweight Gameplay Tokens
-- Each sector includes lightweight tokens with their own position and velocity. Exhale gusts can push tokens, while solid tiles and blocks stop or deflect them.
-- Explicit unguarded ledge cells cause tokens to enter a falling state. Falling tokens shrink toward the chasm, emit loss particles, and update the token-lost counter.
+- Each sector includes lightweight crystal tokens with individual position and velocity. Exhale gusts and exposed-cell wind can move them smoothly; solid tiles, glacier blocks, and other tokens block their movement.
+- Tokens stay stable on safe ground and fall only after a successful movement into a crevasse or explicit unguarded ledge. Active bridge cells guard the gap. A spinning shrink/fade, fall and impact sounds, loss particles, and the HUD counter communicate their state; lost tokens are removed from movement and collision updates.
 
 ## 15. Periodic Wind Gusts
 - Every sector can define periodic token wind with direction, strength, duration, and cycle values. Wind warnings precede active gusts, and a HUD pill reports direction and strength.

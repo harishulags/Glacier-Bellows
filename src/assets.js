@@ -840,14 +840,17 @@
     drawToken(ctx, token, time) {
       if (token.lost) return;
       ctx.save();
-      ctx.translate(token.x, token.y);
-      const fallScale = token.falling
-        ? Math.max(0.25, 1 + token.z / 60)
-        : 1;
+      const fallProgress = token.falling ? Math.max(0, Math.min(1, -token.z / 48)) : 0;
+      ctx.translate(token.x, token.y - token.z);
+      ctx.rotate(token.falling
+        ? fallProgress * Math.PI * 1.8
+        : Math.sin(time * 2.5 + token.driftPhase) * 0.06);
+      const fallScale = 1 - fallProgress * 0.9;
       ctx.scale(fallScale, fallScale);
+      ctx.globalAlpha = 1 - fallProgress * 0.8;
 
       ctx.shadowColor = "#8cf0ff";
-      ctx.shadowBlur = 8 + Math.sin(time * 5 + token.driftPhase) * 2;
+      ctx.shadowBlur = (8 + Math.sin(time * 5 + token.driftPhase) * 2) * (1 - fallProgress);
       ctx.fillStyle = "#d9fbff";
       ctx.beginPath();
       ctx.moveTo(0, -10);
@@ -857,8 +860,17 @@
       ctx.lineTo(-9, -2);
       ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
       ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(56, 170, 207, 0.75)";
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(0, 7);
+      ctx.lineTo(6, -1);
+      ctx.stroke();
       ctx.fillStyle = "#38aacf";
       ctx.beginPath();
       ctx.arc(0, 0, 3.2, 0, Math.PI * 2);

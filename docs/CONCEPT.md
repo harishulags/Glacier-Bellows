@@ -23,13 +23,14 @@ Survive the freezing alpine vacuum and guide the explorer from the drop zone to 
 - **Completion**: Unlock the Relay Gate and step onto the beacon pad.
 
 ### Level 2: Starfall Crevasse (Survival & Storm Gauntlet)
-- **Theme**: Exposed glacial chasm swept by periodic cosmic blizzards and falling star-ice.
-- **Focus**: Combining bellows puzzle-solving with active survival under environmental pressure.
+- **Theme**: Split upper and lower lanes across an exposed glacial chasm swept by periodic cosmic blizzards and falling star-ice.
+- **Focus**: Combining multiple bellows, linked hearths, and plate puzzles with active survival under environmental pressure.
 - **Key Elements**:
   - **Periodic Cryo-Storm Gusts** that drain warmth faster and push unsecured objects across ice.
-  - **Cracked Ice Bridges** that fracture shortly after being stepped on, turning into lethal crevasses.
+  - **Three Inflatable Crevasse Bridges** connecting west, central, and east sections of the two lanes.
+  - **Shearing Snow Cornices** that warn before collapsing into temporary crevasses, with wind-driven falling debris.
   - **Cryo-Wisps (Void Shards)** that patrol near thermal vents and drain Suit Warmth on contact—unless blasted back with the bellows.
-  - **Multi-Lock Extraction Sequence**: Activate both Rune Pressure Plates and stoke the central Thermal Brazier to power up the **Orbital Extraction Pod**.
+  - **Multi-Lock Extraction Sequence**: Inflate every bridge, maintain all three linked hearth networks in range with airflow, and activate both Rune Pressure Plates to unlock the **Orbital Extraction Pod**.
 - **Completion**: Reach the powered Orbital Extraction Pod with Suit Warmth > 0%.
 
 ---
@@ -77,7 +78,7 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 ## 8. Crevasse-Bridge Bellows Assemblies
 - Bellows assemblies contain a pressure bladder, pressure gauge, frame, and airflow conduit with visible connection ports.
 - Holding `E` near an assembly or click-and-holding its bladder animates it through **COMPRESSING**. Releasing expands the bladder; discharged pressure changes it to **ACTIVATED**, sends airflow through the conduit, and drives linked mechanisms.
-- In Starfall Crevasse, releasing with sufficient pressure inflates a two-tile bridge across the marked crevasse span. The bridge remains deployed after inflation so the player can cross safely.
+- In Starfall Crevasse, releasing with sufficient pressure inflates the assigned three-cell bridge across the split-lane crevasse. Each of the three spans remains deployed so the player can cross safely.
 - Pump, activation, and bridge-inflation sounds plus airflow particles and animated bridge surfaces provide feedback.
 
 ## 9. Interactive Bellows Controls
@@ -125,3 +126,8 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 - A live objective panel shows each hearth’s temperature, the shared hold countdown, network and Rune Plate progress, and extraction-pod readiness. Securing the hearth network and activating both plates unlocks the pod.
 - Storm gusts, token wind, cornice cycles, warmth decay, cracked ice, and crevasses are inactive on Frostbite Ridge so the first campaign level can focus on its forge and plate objectives. Starfall Crevasse retains its environmental hazards.
 - Entering the unlocked pod displays a Level 1 success screen with a continue action to Starfall Crevasse.
+
+## 19. Level 2 — Split-Lane Environment
+- Starfall Crevasse is divided into upper and lower gameplay lanes by a wide crevasse band. Three separate inflatable bridge spans connect its west, central, and east sections; each requires its assigned bellows assembly.
+- Each lane contains its own linked hearth, bellows interaction, plate/block route, exposed ledges, and patrolling hazards. Completing all three hearth holds and both Rune Plates is not enough to unlock extraction until every bridge has also been inflated.
+- Periodic storms and token winds push exposed tokens toward the ravine, while staggered cornice warnings, collapses, falling debris, and Cryo-Wisps pressure route planning. The objective panel tracks bridge inflation, hearth networks, plate activation, and pod access.

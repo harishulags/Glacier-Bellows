@@ -17,12 +17,14 @@
   const hearthNetworkSummary = document.getElementById("hearthNetworkSummary");
   const hearthList = document.getElementById("hearthList");
   const levelObjectivePanel = document.getElementById("levelObjectivePanel");
+  const levelObjectiveHeading = document.getElementById("levelObjectiveHeading");
   const levelObjectiveProgress = document.getElementById("levelObjectiveProgress");
   const levelObjectiveDescription = document.getElementById("levelObjectiveDescription");
   const levelHearthStatus = document.getElementById("levelHearthStatus");
   const levelHearthTimer = document.getElementById("levelHearthTimer");
   const levelHearthMeter = document.getElementById("levelHearthMeter");
   const levelNetworkStep = document.getElementById("levelNetworkStep");
+  const levelBridgesStep = document.getElementById("levelBridgesStep");
   const levelPlatesStep = document.getElementById("levelPlatesStep");
   const levelExitStep = document.getElementById("levelExitStep");
   const levelOverallMeter = document.getElementById("levelOverallMeter");
@@ -167,14 +169,15 @@
     levelObjectivePanel.classList.toggle("hidden", !active);
     if (!active) return;
 
+    levelObjectiveHeading.textContent = objective.title;
     levelObjectiveDescription.textContent = objective.description;
     const group = objective.groups.find((item) => !item.completed) || objective.groups[0];
     if (group) {
       levelHearthStatus.textContent = group.completed
-        ? "Linked hearth network secured"
+        ? `${group.name} secured`
         : group.ready
-          ? "Both hearths in range · maintaining"
-          : "Both hearths need range and airflow";
+          ? `${group.name} · in range and maintaining`
+          : `${group.name} needs range and airflow`;
       levelHearthTimer.textContent = group.completed
         ? `${group.duration.toFixed(1)}s · COMPLETE`
         : `${group.progress.toFixed(1)}/${group.duration.toFixed(1)}s · ${group.remaining.toFixed(1)}s left`;
@@ -184,19 +187,27 @@
       levelHearthStatus.classList.toggle("ready", group.ready && !group.completed);
     }
 
-    const progressTotal = objective.networksTotal + objective.platesTotal + 1;
+    const progressTotal = objective.networksTotal + objective.bridgesTotal +
+      objective.platesTotal + 1;
     const progressComplete = objective.networksComplete + objective.platesActive +
-      Number(objective.completed);
+      objective.bridgesActive + Number(objective.completed);
     levelObjectiveProgress.textContent = `${progressComplete}/${progressTotal}`;
     levelOverallMeter.style.width = progressTotal
       ? `${(progressComplete / progressTotal) * 100}%`
       : "0%";
     levelNetworkStep.textContent = objective.networksComplete === objective.networksTotal
-      ? "Linked hearth network: secured"
-      : `Linked hearth network: ${objective.networksComplete}/${objective.networksTotal} secured`;
+      ? `Hearth networks: ${objective.networksTotal}/${objective.networksTotal} secured`
+      : `Hearth networks: ${objective.networksComplete}/${objective.networksTotal} secured`;
     levelNetworkStep.classList.toggle(
       "complete",
       objective.networksComplete === objective.networksTotal
+    );
+    levelBridgesStep.classList.toggle("hidden", objective.bridgesTotal === 0);
+    levelBridgesStep.textContent =
+      `Lane bridges: ${objective.bridgesActive}/${objective.bridgesTotal} inflated`;
+    levelBridgesStep.classList.toggle(
+      "complete",
+      objective.bridgesActive === objective.bridgesTotal
     );
     levelPlatesStep.textContent =
       `Rune Plates: ${objective.platesActive}/${objective.platesTotal} active`;

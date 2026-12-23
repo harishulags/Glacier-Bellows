@@ -82,61 +82,86 @@
     {
       id: 2,
       name: "Sector 2: Starfall Crevasse",
-      subtitle: "Survival & Storm Gauntlet",
-      hint: "Cross Cracked Ice, inflate the bridge, repel Cryo-Wisps, and keep both linked Hearths between 70° and 90° together.",
+      subtitle: "Split-Lane Storm Gauntlet",
+      hint: "Cross between the upper and lower lanes using all three bellows bridges. Keep every linked hearth network between 70° and 90° with airflow, activate both Rune Plates, and reach extraction.",
+      objectiveDescription: "Inflate all three lane bridges. Maintain each linked hearth network between 70° and 90° with airflow for {duration} seconds, activate both Rune Plates, then reach the extraction pod. Storm gusts and shearing cornices threaten exposed ledges.",
+      hearthHoldDuration: 5,
       hasStorm: true,
       gustCycle: 11,
       gustDuration: 4,
       gustForce: -135,
       warmthDecay: 2.3,
-      playerStart: { gx: 2, gy: 6 },
-      exit: { gx: 18, gy: 6 },
+      playerStart: { gx: 1, gy: 8 },
+      exit: { gx: 18, gy: 2 },
       requireAllBraziersStoked: false,
       grid: parseGrid([
         "####################",
-        "#...XX.............#",
-        "#...XX...~~~~~~~~..#",
-        "#...XX...~~~~~~~~..#",
-        "#...=C.............#",
-        "#...XX..........B..#",
-        "#...XX..........B..#",
-        "#...XX..........#..#",
-        "#...C=...........C.#",
-        "#...XX...~~~~~~~~..#",
-        "#...XX.............#",
+        "#..~~~~......~~~~..#",
+        "#..................#",
+        "#..~....~....~.....#",
+        "#XXXXXXXXXXXXXXXXXX#",
+        "#XXXXXXXXXXXXXXXXXX#",
+        "#XXXXXXXXXXXXXXXXXX#",
+        "#..................#",
+        "#..~~~~......~~~~..#",
+        "#..................#",
+        "#...~~~~....~~~~...#",
         "####################"
       ]),
       plates: [
-        { gx: 15, gy: 3 },
-        { gx: 15, gy: 9 }
+        { gx: 8, gy: 8 },
+        { gx: 17, gy: 2 }
       ],
       braziers: [
-        { gx: 3, gy: 5, meltRadius: 135, name: "Crevasse Hearth", required: true, requiredTemp: 70, maxRequiredTemp: 90, stoked: false },
-        { gx: 14, gy: 6, meltRadius: 165, name: "Starfall Hearth", required: true, requiredTemp: 70, maxRequiredTemp: 90, stoked: false }
+        { gx: 2, gy: 8, meltRadius: 135, name: "Lower West Hearth", required: true, requiredTemp: 70, maxRequiredTemp: 90, stoked: false },
+        { gx: 13, gy: 2, meltRadius: 150, name: "Upper Spire Hearth", required: true, requiredTemp: 70, maxRequiredTemp: 90, stoked: false },
+        { gx: 17, gy: 8, meltRadius: 145, name: "Lower East Hearth", required: true, requiredTemp: 70, maxRequiredTemp: 90, stoked: false }
       ],
       bellowsAssemblies: [
-        { gx: 2, gy: 5, dir: { x: 1, y: 0 }, linkedBrazier: 0, linkedBridge: 0, linkedHearths: [0, 1] },
-        { gx: 13, gy: 6, dir: { x: 1, y: 0 }, linkedBrazier: 1, linkedHearths: [0, 1] }
+        { gx: 3, gy: 8, dir: { x: 1, y: 0 }, linkedBrazier: 0, linkedBridge: 0, linkedHearths: [0] },
+        { gx: 9, gy: 2, dir: { x: 1, y: 0 }, linkedBrazier: 1, linkedBridge: 1, linkedHearths: [1] },
+        { gx: 16, gy: 8, dir: { x: 0, y: -1 }, linkedBrazier: 2, linkedBridge: 2, linkedHearths: [2] }
       ],
       bridges: [
         {
-          name: "Starfall Crevasse Span",
+          name: "West Split-Lane Span",
           assemblyIndex: 0,
           cells: [
-            { gx: 4, gy: 6 },
-            { gx: 5, gy: 6 }
+            { gx: 4, gy: 4 },
+            { gx: 4, gy: 5 },
+            { gx: 4, gy: 6 }
           ],
           connection: { gx: 4, gy: 6 }
+        },
+        {
+          name: "Central Spire Span",
+          assemblyIndex: 1,
+          cells: [
+            { gx: 10, gy: 4 },
+            { gx: 10, gy: 5 },
+            { gx: 10, gy: 6 }
+          ],
+          connection: { gx: 10, gy: 4 }
+        },
+        {
+          name: "East Ledge Span",
+          assemblyIndex: 2,
+          cells: [
+            { gx: 15, gy: 4 },
+            { gx: 15, gy: 5 },
+            { gx: 15, gy: 6 }
+          ],
+          connection: { gx: 15, gy: 6 }
         }
       ],
       tokens: [
-        { id: "Starfall Light Token", gx: 6, gy: 6 },
-        { id: "Crevasse Light Token", gx: 17, gy: 7 }
+        { id: "Lower Lane Drift Token", gx: 8, gy: 7 },
+        { id: "Upper Ledge Token", gx: 17, gy: 3 }
       ],
       unguardedLedgers: [
-        { gx: 3, gy: 6 },
-        { gx: 6, gy: 6 },
-        { gx: 17, gy: 6 }
+        { gx: 8, gy: 3 },
+        { gx: 11, gy: 7 },
+        { gx: 18, gy: 8 }
       ],
       tokenWind: {
         direction: -1,
@@ -147,23 +172,23 @@
         ledgeMultiplier: 2.2
       },
       cornices: [
-        { gx: 5, gy: 4, cycle: 14, phase: 1 },
-        { gx: 4, gy: 8, cycle: 14, phase: 5 },
-        { gx: 17, gy: 8, cycle: 14, phase: 9.5 }
+        { gx: 7, gy: 3, cycle: 14, phase: 1 },
+        { gx: 12, gy: 7, cycle: 14, phase: 5 },
+        { gx: 18, gy: 9, cycle: 14, phase: 9.5 }
       ],
       blocks: [
-        { gx: 10, gy: 3 },
-        { gx: 10, gy: 9 }
+        { gx: 5, gy: 8 },
+        { gx: 11, gy: 2 }
       ],
       shards: [
         { gx: 2, gy: 2 },
-        { gx: 8, gy: 6 },
-        { gx: 12, gy: 5 },
-        { gx: 16, gy: 2 }
+        { gx: 9, gy: 7 },
+        { gx: 12, gy: 3 },
+        { gx: 17, gy: 8 }
       ],
       wisps: [
-        { gx: 8, gy: 3, vx: 0, vy: 62, minX: 7, maxX: 11, minY: 2, maxY: 9 },
-        { gx: 13, gy: 6, vx: 68, vy: 0, minX: 11, maxX: 15, minY: 4, maxY: 8 }
+        { gx: 6, gy: 2, vx: 0, vy: 58, minX: 6, maxX: 8, minY: 1, maxY: 3 },
+        { gx: 12, gy: 9, vx: 64, vy: 0, minX: 10, maxX: 14, minY: 8, maxY: 10 }
       ]
     },
     {

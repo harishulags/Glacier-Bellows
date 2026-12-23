@@ -1105,7 +1105,8 @@
         if (p.active) activePlates += 1;
       }
       this.exitUnlocked = !this.levelDef.tutorialRoom &&
-        activePlates === this.plates.length;
+        activePlates === this.plates.length &&
+        this.bridges.every((bridge) => bridge.active);
 
       // Collect Ember Shards (lightweight tokens affected by wind gusts)
       for (const s of this.shards) {
@@ -1228,7 +1229,8 @@
       const completedHearths = requiredHearths.filter((br) => br.completed).length;
       this.exitUnlocked = !this.levelDef.tutorialRoom &&
         this.plates.every((plate) => plate.active) &&
-        completedHearths === requiredHearths.length;
+        completedHearths === requiredHearths.length &&
+        this.bridges.every((bridge) => bridge.active);
 
       if (this.levelDef.tutorialRoom) {
         this.updateTrainingTutorial();
@@ -1816,8 +1818,9 @@
           hearthNetworksComplete: this.hearthGroups.filter((group) => group.completed).length,
           hearthNetworksRequired: this.hearthGroups.length,
           hearthHoldDuration: this.hearthHoldDuration,
-          levelObjective: this.levelIndex === 0 && !this.levelDef.tutorialRoom
+          levelObjective: !this.levelDef.tutorialRoom && this.levelDef.objectiveDescription
             ? {
+              title: `LEVEL ${this.levelDef.id} OBJECTIVES`,
               description: this.levelDef.objectiveDescription.replace(
                 "{duration}",
                 String(this.hearthHoldDuration)
@@ -1828,6 +1831,7 @@
                   hearth.inRange && hearth.airflowStrength >= MIN_HEARTH_AIRFLOW
                 );
                 return {
+                  name: hearths.map((hearth) => hearth.name).join(" + "),
                   progress: group.maintenanceProgress,
                   duration: this.hearthHoldDuration,
                   remaining: Math.max(0, this.hearthHoldDuration - group.maintenanceProgress),
@@ -1839,8 +1843,11 @@
               networksTotal: this.hearthGroups.length,
               platesActive: activeCount,
               platesTotal: this.plates.length,
+              bridgesActive: this.bridges.filter((bridge) => bridge.active).length,
+              bridgesTotal: this.bridges.length,
               exitUnlocked: this.exitUnlocked,
-              completed: this.state === "LEVEL_CLEAR"
+              completed: this.state === "LEVEL_CLEAR" ||
+                (this.levelIndex === 1 && this.state === "VICTORY")
             }
             : null,
           airflowActive: totalFlowPressure > 0,

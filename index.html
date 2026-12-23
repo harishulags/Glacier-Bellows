@@ -11,7 +11,7 @@
   <div class="app-shell">
     <header class="hud-bar">
       <div class="hud-brand">
-        <span class="brand-badge">PHASE 18</span>
+        <span class="brand-badge">PHASE 19</span>
         <div>
           <h1 class="brand-title">GLACIER BELLOWS</h1>
           <p id="sectorLabel" class="sector-label">Sector 1: Frostbite Ridge</p>
@@ -66,9 +66,9 @@
         <div id="hearthList" class="hearth-list"></div>
       </aside>
 
-      <aside id="levelObjectivePanel" class="level-objective-panel hidden" aria-live="polite" aria-label="Level 1 Objectives">
+      <aside id="levelObjectivePanel" class="level-objective-panel hidden" aria-live="polite" aria-label="Campaign Level Objectives">
         <div class="level-objective-header">
-          <strong>LEVEL 1 OBJECTIVES</strong>
+          <strong id="levelObjectiveHeading">LEVEL 1 OBJECTIVES</strong>
           <span id="levelObjectiveProgress">0/4</span>
         </div>
         <p id="levelObjectiveDescription" class="level-objective-description"></p>
@@ -81,6 +81,7 @@
         </div>
         <ul class="level-objective-steps">
           <li id="levelNetworkStep">Linked hearth network: not secured</li>
+          <li id="levelBridgesStep" class="hidden">Lane bridges: 0/0 inflated</li>
           <li id="levelPlatesStep">Rune Plates: 0/2 active</li>
           <li id="levelExitStep">Extraction pod: locked</li>
         </ul>
@@ -155,10 +156,10 @@
               <ul>
                 <li>Hold <strong>E</strong> near a linked bellows or click-and-hold its bladder to build pressure. Release to send airflow into connected mechanisms.</li>
                 <li>On Frostbite Ridge, keep both linked hearths in their <strong>70–90°</strong> range with airflow for five seconds; either hearth leaving range resets the hold. Activate both Rune Plates, then enter the extraction pod. Dynamic weather and fall hazards are disabled for this objective-focused level.</li>
-                <li>On Starfall Crevasse, activate the marked bellows to inflate a bridge across the gap. Assembly labels show its Idle, Compressing, Expanding, or Activated state.</li>
+                <li>On Starfall Crevasse, move between the upper and lower lanes by inflating all three marked bellows bridges. Keep each of the three linked hearth networks in range, activate both Rune Plates, and reach extraction; the objective panel tracks bridges, hearth holds, plates, and pod access.</li>
                 <li>Lightweight drift tokens respond to bellows exhale and alternating periodic gusts. Watch the wind arrow and keep exposed tokens off unguarded ledges and crevasse edges.</li>
-                <li>On Starfall Crevasse, snow cornices show a countdown before shearing away. Leave the ledge during the warning; gusts can carry falling ice and exposed tokens.</li>
-                <li>Complete every hearth and Rune Plate to unlock the pod. A fully frozen active hearth ends the sector; restart with <strong>R</strong>.</li>
+                <li>On Starfall Crevasse, snow cornices show a countdown before shearing away. Leave the ledge during the warning; gusts can carry falling ice and exposed tokens. The upper and lower lanes each have separate wind, bridge, hearth, and wisp interactions.</li>
+                <li>Complete every hearth, bridge, and Rune Plate to unlock the pod. A fully frozen active hearth ends the sector; restart with <strong>R</strong>.</li>
               </ul>
             </div>
           </div>

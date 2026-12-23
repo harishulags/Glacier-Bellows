@@ -212,6 +212,10 @@
         state: "IDLE",
         releaseFlash: 0
       }));
+      this.hearthHoldDuration = Number.isFinite(def.hearthHoldDuration) &&
+        def.hearthHoldDuration > 0
+        ? def.hearthHoldDuration
+        : 5;
       this.hearthGroups = this.createHearthGroups();
       this.bridges = (def.bridges || []).map((bridge) => {
         const source = this.bellowsAssemblies[bridge.assemblyIndex];
@@ -1482,10 +1486,10 @@
 
         if (!group.completed) {
           group.maintenanceProgress = allInRange && allHaveAirflow
-            ? Math.min(5, group.maintenanceProgress + dt)
+            ? Math.min(this.hearthHoldDuration, group.maintenanceProgress + dt)
             : 0;
 
-          if (group.maintenanceProgress >= 5) {
+          if (group.maintenanceProgress >= this.hearthHoldDuration) {
             group.completed = true;
             global.GlacierAudio.linkedHearthsComplete();
             for (const hearth of hearths) {
@@ -1498,7 +1502,9 @@
 
         for (const hearth of hearths) {
           hearth.completed = group.completed;
-          hearth.maintenanceProgress = group.completed ? 5 : group.maintenanceProgress;
+          hearth.maintenanceProgress = group.completed
+            ? this.hearthHoldDuration
+            : group.maintenanceProgress;
         }
       }
     }
@@ -1757,6 +1763,7 @@
       } else {
         this.state = "VICTORY";
       }
+      this.emitHud();
       this.emitState();
     }
 
@@ -1795,6 +1802,7 @@
             required: br.required,
             inRange: br.inRange,
             progress: br.maintenanceProgress,
+            holdDuration: this.hearthHoldDuration,
             requiredTemp: br.requiredTemp,
             maxRequiredTemp: br.maxRequiredTemp,
             airflowStrength: br.airflowStrength,
@@ -1807,6 +1815,34 @@
           hearthsInRange,
           hearthNetworksComplete: this.hearthGroups.filter((group) => group.completed).length,
           hearthNetworksRequired: this.hearthGroups.length,
+          hearthHoldDuration: this.hearthHoldDuration,
+          levelObjective: this.levelIndex === 0 && !this.levelDef.tutorialRoom
+            ? {
+              description: this.levelDef.objectiveDescription.replace(
+                "{duration}",
+                String(this.hearthHoldDuration)
+              ),
+              groups: this.hearthGroups.map((group) => {
+                const hearths = group.hearthIndexes.map((index) => this.braziers[index]);
+                const ready = hearths.every((hearth) =>
+                  hearth.inRange && hearth.airflowStrength >= MIN_HEARTH_AIRFLOW
+                );
+                return {
+                  progress: group.maintenanceProgress,
+                  duration: this.hearthHoldDuration,
+                  remaining: Math.max(0, this.hearthHoldDuration - group.maintenanceProgress),
+                  ready,
+                  completed: group.completed
+                };
+              }),
+              networksComplete: this.hearthGroups.filter((group) => group.completed).length,
+              networksTotal: this.hearthGroups.length,
+              platesActive: activeCount,
+              platesTotal: this.plates.length,
+              exitUnlocked: this.exitUnlocked,
+              completed: this.state === "LEVEL_CLEAR"
+            }
+            : null,
           airflowActive: totalFlowPressure > 0,
           airflowPercent: totalPressureCapacity
             ? Math.round((totalFlowPressure / totalPressureCapacity) * 100)

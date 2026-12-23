@@ -119,3 +119,9 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 - Seven step-by-step objectives teach positioning beside a bellows, aligning its direction with a forge, delivering an aimed gust, compressing and releasing the bladder, and observing forge heating and cooling.
 - A live tutorial panel tracks completed/current objectives and reports alignment, bladder pressure, airflow, forge temperature, and completion feedback. Animated alignment and airflow guides, responsive forge visuals, and completion audio reinforce the player’s actions.
 - The forge temperature is driven by the existing airflow and thermal simulation; the room disables storms, cornices, token wind, and warmth decay. On completion, players may continue to Frostbite Ridge or repeat training.
+
+## 18. Level 1 — Objectives and Completion
+- Frostbite Ridge requires both linked hearths to remain simultaneously within their 70–90° target range while receiving airflow for the level-configured hold duration. If either hearth leaves range or loses airflow, the shared hold timer resets.
+- A live objective panel shows each hearth’s temperature, the shared hold countdown, network and Rune Plate progress, and extraction-pod readiness. Securing the hearth network and activating both plates unlocks the pod.
+- Storm gusts, token wind, cornice cycles, warmth decay, cracked ice, and crevasses are inactive on Frostbite Ridge so the first campaign level can focus on its forge and plate objectives. Starfall Crevasse retains its environmental hazards.
+- Entering the unlocked pod displays a Level 1 success screen with a continue action to Starfall Crevasse.

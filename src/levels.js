@@ -22,12 +22,14 @@
       id: 1,
       name: "Sector 1: Frostbite Ridge",
       subtitle: "Puzzle & Bellows Mastery",
-      hint: "Hold E or click a linked bellows, then release to distribute airflow; keep both linked Hearths between 70° and 90° together and place blocks on the Rune Plates.",
-      hasStorm: true,
+      hint: "Keep both linked hearths between 70° and 90° with airflow for five seconds, activate both Rune Plates, then reach the extraction pod.",
+      objectiveDescription: "Maintain both linked hearths between 70° and 90° with airflow for {duration} seconds. Activate both Rune Plates, then enter the extraction pod.",
+      hearthHoldDuration: 5,
+      hasStorm: false,
       gustCycle: 16,
       gustDuration: 3,
       gustForce: -55,
-      warmthDecay: 1.6,
+      warmthDecay: 0,
       playerStart: { gx: 2, gy: 6 },
       exit: { gx: 17, gy: 6 },
       requireAllBraziersStoked: false,
@@ -40,8 +42,8 @@
         "#......B...........#",
         "#......B...........#",
         "#......#...........#",
-        "#.~~~~.#.~~~~~~C...#",
-        "#......#..C=XX.....#",
+        "#.~~~~.#.~~~~~~....#",
+        "#......#...........#",
         "#..................#",
         "####################"
       ]),
@@ -64,18 +66,8 @@
       unguardedLedgers: [
         { gx: 17, gy: 6 }
       ],
-      tokenWind: {
-        direction: -1,
-        strength: 72,
-        duration: 3,
-        cycle: 13,
-        alternateDirection: true,
-        ledgeMultiplier: 2
-      },
-      cornices: [
-        { gx: 10, gy: 9, cycle: 17, phase: 3 },
-        { gx: 15, gy: 8, cycle: 17, phase: 8 }
-      ],
+      tokenWind: null,
+      cornices: [],
       blocks: [
         { gx: 3, gy: 8 },
         { gx: 11, gy: 4 }

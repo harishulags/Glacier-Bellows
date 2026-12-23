@@ -11,7 +11,7 @@
   <div class="app-shell">
     <header class="hud-bar">
       <div class="hud-brand">
-        <span class="brand-badge">PHASE 17</span>
+        <span class="brand-badge">PHASE 18</span>
         <div>
           <h1 class="brand-title">GLACIER BELLOWS</h1>
           <p id="sectorLabel" class="sector-label">Sector 1: Frostbite Ridge</p>
@@ -64,6 +64,27 @@
         </div>
         <div id="hearthNetworkSummary" class="hearth-network-summary">IN RANGE 0/0 · NETWORKS 0/0 SECURED</div>
         <div id="hearthList" class="hearth-list"></div>
+      </aside>
+
+      <aside id="levelObjectivePanel" class="level-objective-panel hidden" aria-live="polite" aria-label="Level 1 Objectives">
+        <div class="level-objective-header">
+          <strong>LEVEL 1 OBJECTIVES</strong>
+          <span id="levelObjectiveProgress">0/4</span>
+        </div>
+        <p id="levelObjectiveDescription" class="level-objective-description"></p>
+        <div class="level-hearth-hold">
+          <div class="level-hearth-hold-header">
+            <span id="levelHearthStatus">Waiting for both hearths</span>
+            <strong id="levelHearthTimer">0.0/5.0s</strong>
+          </div>
+          <div class="level-objective-meter"><span id="levelHearthMeter"></span></div>
+        </div>
+        <ul class="level-objective-steps">
+          <li id="levelNetworkStep">Linked hearth network: not secured</li>
+          <li id="levelPlatesStep">Rune Plates: 0/2 active</li>
+          <li id="levelExitStep">Extraction pod: locked</li>
+        </ul>
+        <div class="level-objective-meter overall"><span id="levelOverallMeter"></span></div>
       </aside>
 
       <aside id="trainingPanel" class="training-panel hidden" aria-live="polite" aria-label="Guided Bellows Tutorial">
@@ -133,10 +154,10 @@
               <h3>Hearths &amp; Bridge Bellows</h3>
               <ul>
                 <li>Hold <strong>E</strong> near a linked bellows or click-and-hold its bladder to build pressure. Release to send airflow into connected mechanisms.</li>
-                <li>Each hearth's safe range is <strong>70–90°</strong>. Keep every hearth in its linked network within range with sufficient airflow simultaneously for five seconds; one low or overheated hearth resets the network hold.</li>
+                <li>On Frostbite Ridge, keep both linked hearths in their <strong>70–90°</strong> range with airflow for five seconds; either hearth leaving range resets the hold. Activate both Rune Plates, then enter the extraction pod. Dynamic weather and fall hazards are disabled for this objective-focused level.</li>
                 <li>On Starfall Crevasse, activate the marked bellows to inflate a bridge across the gap. Assembly labels show its Idle, Compressing, Expanding, or Activated state.</li>
                 <li>Lightweight drift tokens respond to bellows exhale and alternating periodic gusts. Watch the wind arrow and keep exposed tokens off unguarded ledges and crevasse edges.</li>
-                <li>Snow cornices show a countdown before shearing away. Leave the ledge during the warning; gusts can carry falling ice and exposed tokens.</li>
+                <li>On Starfall Crevasse, snow cornices show a countdown before shearing away. Leave the ledge during the warning; gusts can carry falling ice and exposed tokens.</li>
                 <li>Complete every hearth and Rune Plate to unlock the pod. A fully frozen active hearth ends the sector; restart with <strong>R</strong>.</li>
               </ul>
             </div>
@@ -157,6 +178,7 @@
           <h2>Airflow Under Control</h2>
           <p class="lead">
             You aligned the bellows, controlled bladder pressure, directed airflow, and observed the forge heat and cool.
+            In Frostbite Ridge, use these skills to keep both linked hearths in range with airflow at the same time.
           </p>
           <div class="cta-row">
             <button id="continueToSector1Btn" class="btn primary">Continue to Frostbite Ridge</button>
@@ -180,8 +202,8 @@
 
       <!-- Level Clear Overlay -->
       <section id="levelClearOverlay" class="overlay hidden">
-        <div class="overlay-card compact">
-          <p class="eyebrow">SECTOR CLEARED</p>
+        <div class="overlay-card compact success">
+          <p id="clearEyebrow" class="eyebrow">SECTOR CLEARED</p>
           <h2 id="clearTitle">Frostbite Ridge Complete</h2>
           <p id="clearStats" class="lead"></p>
           <div class="cta-row">

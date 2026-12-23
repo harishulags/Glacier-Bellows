@@ -16,6 +16,16 @@
   const hearthCount = document.getElementById("hearthCount");
   const hearthNetworkSummary = document.getElementById("hearthNetworkSummary");
   const hearthList = document.getElementById("hearthList");
+  const levelObjectivePanel = document.getElementById("levelObjectivePanel");
+  const levelObjectiveProgress = document.getElementById("levelObjectiveProgress");
+  const levelObjectiveDescription = document.getElementById("levelObjectiveDescription");
+  const levelHearthStatus = document.getElementById("levelHearthStatus");
+  const levelHearthTimer = document.getElementById("levelHearthTimer");
+  const levelHearthMeter = document.getElementById("levelHearthMeter");
+  const levelNetworkStep = document.getElementById("levelNetworkStep");
+  const levelPlatesStep = document.getElementById("levelPlatesStep");
+  const levelExitStep = document.getElementById("levelExitStep");
+  const levelOverallMeter = document.getElementById("levelOverallMeter");
   const hintText = document.getElementById("hintText");
   const tutorialBanner = document.getElementById("tutorialBanner");
   const tutorialTitle = document.getElementById("tutorialTitle");
@@ -44,12 +54,21 @@
   const victoryOverlay = document.getElementById("victoryOverlay");
 
   const clearTitle = document.getElementById("clearTitle");
+  const clearEyebrow = document.getElementById("clearEyebrow");
   const clearStats = document.getElementById("clearStats");
   const loseTitle = document.getElementById("loseTitle");
   const loseReason = document.getElementById("loseReason");
   const victoryStats = document.getElementById("victoryStats");
 
-  function syncHearthHud(hearths, completed, required, inRange, networksComplete, networksRequired) {
+  function syncHearthHud(
+    hearths,
+    completed,
+    required,
+    inRange,
+    networksComplete,
+    networksRequired,
+    holdDuration
+  ) {
     hearthCount.textContent = `${completed}/${required}`;
     hearthNetworkSummary.textContent =
       `IN RANGE ${inRange}/${required} · NETWORKS ${networksComplete}/${networksRequired} SECURED`;
@@ -95,7 +114,7 @@
       row.querySelector(".hearth-name").textContent = hearth.name;
       row.querySelector(".hearth-temperature").textContent = `${hearth.temperature.toFixed(1)}°`;
       const status = row.querySelector(".hearth-state");
-      const progress = Math.min(5, Math.floor(hearth.progress));
+      const progress = Math.min(hearth.holdDuration || holdDuration, hearth.progress);
       const statusText = {
         HEATING: "Heating",
         COOLING: "Cooling",
@@ -110,7 +129,7 @@
       const target = `${hearth.requiredTemp}-${hearth.maxRequiredTemp}°`;
       status.textContent = hearth.completed && hearth.inRange
         ? statusText
-        : `${rangeLabel}${statusText}${detail} · ${target}${hearth.completed ? " · SECURED" : ` · ${progress}/5s`}`;
+        : `${rangeLabel}${statusText}${detail} · ${target}${hearth.completed ? " · SECURED" : ` · ${progress.toFixed(1)}/${(hearth.holdDuration || holdDuration).toFixed(1)}s`}`;
       const statusClass = hearth.status === "LOW"
         ? "low"
         : hearth.status === "OVERHEATED"
@@ -141,6 +160,56 @@
     while (hearthList.children.length > hearths.length) {
       hearthList.lastElementChild.remove();
     }
+  }
+
+  function syncLevelObjectiveHud(objective) {
+    const active = Boolean(objective);
+    levelObjectivePanel.classList.toggle("hidden", !active);
+    if (!active) return;
+
+    levelObjectiveDescription.textContent = objective.description;
+    const group = objective.groups.find((item) => !item.completed) || objective.groups[0];
+    if (group) {
+      levelHearthStatus.textContent = group.completed
+        ? "Linked hearth network secured"
+        : group.ready
+          ? "Both hearths in range · maintaining"
+          : "Both hearths need range and airflow";
+      levelHearthTimer.textContent = group.completed
+        ? `${group.duration.toFixed(1)}s · COMPLETE`
+        : `${group.progress.toFixed(1)}/${group.duration.toFixed(1)}s · ${group.remaining.toFixed(1)}s left`;
+      levelHearthMeter.style.width =
+        `${Math.min(100, (group.progress / group.duration) * 100)}%`;
+      levelHearthStatus.classList.toggle("complete", group.completed);
+      levelHearthStatus.classList.toggle("ready", group.ready && !group.completed);
+    }
+
+    const progressTotal = objective.networksTotal + objective.platesTotal + 1;
+    const progressComplete = objective.networksComplete + objective.platesActive +
+      Number(objective.completed);
+    levelObjectiveProgress.textContent = `${progressComplete}/${progressTotal}`;
+    levelOverallMeter.style.width = progressTotal
+      ? `${(progressComplete / progressTotal) * 100}%`
+      : "0%";
+    levelNetworkStep.textContent = objective.networksComplete === objective.networksTotal
+      ? "Linked hearth network: secured"
+      : `Linked hearth network: ${objective.networksComplete}/${objective.networksTotal} secured`;
+    levelNetworkStep.classList.toggle(
+      "complete",
+      objective.networksComplete === objective.networksTotal
+    );
+    levelPlatesStep.textContent =
+      `Rune Plates: ${objective.platesActive}/${objective.platesTotal} active`;
+    levelPlatesStep.classList.toggle(
+      "complete",
+      objective.platesActive === objective.platesTotal
+    );
+    levelExitStep.textContent = objective.completed
+      ? "Extraction pod: reached"
+      : objective.exitUnlocked
+        ? "Extraction pod: unlocked · reach the beacon"
+        : "Extraction pod: locked";
+    levelExitStep.classList.toggle("complete", objective.completed);
   }
 
   function syncTrainingHud(training) {
@@ -222,9 +291,11 @@
         hud.hearthsRequired,
         hud.hearthsInRange,
         hud.hearthNetworksComplete,
-        hud.hearthNetworksRequired
+        hud.hearthNetworksRequired,
+        hud.hearthHoldDuration
       );
       syncTrainingHud(hud.training);
+      syncLevelObjectiveHud(hud.levelObjective);
       objectivePill.textContent = hud.training
         ? `TRAINING ${Math.min(hud.training.objectiveIndex + 1, hud.training.objectives.length)}/${hud.training.objectives.length}`
         : hud.exitUnlocked
@@ -298,8 +369,18 @@
       } else if (state === "PAUSED") {
         showOnlyOverlay(pauseOverlay);
       } else if (state === "LEVEL_CLEAR") {
-        clearTitle.textContent = `${info.levelName} Complete`;
-        clearStats.textContent = `Cleared in ${info.levelTime.toFixed(1)}s with ${info.warmth}% Suit Warmth remaining.`;
+        clearEyebrow.textContent = info.levelIndex === 0
+          ? "LEVEL 1 COMPLETE"
+          : "SECTOR CLEARED";
+        clearTitle.textContent = info.levelIndex === 0
+          ? "Frostbite Ridge Secured!"
+          : `${info.levelName} Complete`;
+        clearStats.textContent = info.levelIndex === 0
+          ? `Both linked hearths held between 70° and 90° while supplied with airflow. The Rune Plates are active. Cleared in ${info.levelTime.toFixed(1)}s with ${info.warmth}% Suit Warmth remaining.`
+          : `Cleared in ${info.levelTime.toFixed(1)}s with ${info.warmth}% Suit Warmth remaining.`;
+        document.getElementById("nextLevelBtn").textContent = info.levelIndex === 0
+          ? "Continue to Starfall Crevasse"
+          : "Proceed to Sector 2";
         showOnlyOverlay(levelClearOverlay);
       } else if (state === "TUTORIAL_COMPLETE") {
         showOnlyOverlay(trainingCompleteOverlay);

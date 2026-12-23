@@ -270,6 +270,108 @@ body {
   pointer-events: none;
 }
 
+.level-objective-panel {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: min(292px, calc(100% - 24px));
+  padding: 10px 12px;
+  background: rgba(8, 19, 38, 0.94);
+  border: 1px solid rgba(92, 225, 230, 0.42);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.level-objective-header,
+.level-hearth-hold-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.level-objective-header {
+  margin-bottom: 6px;
+  color: #a7efff;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+
+.level-objective-header span,
+.level-hearth-hold-header strong {
+  color: #ffd166;
+  font-variant-numeric: tabular-nums;
+}
+
+.level-objective-description {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.level-hearth-hold {
+  padding: 7px;
+  border-radius: 7px;
+  background: rgba(255, 209, 102, 0.08);
+}
+
+.level-hearth-hold-header {
+  color: #ffcf7e;
+  font-size: 8px;
+}
+
+.level-hearth-hold-header span {
+  color: #a8c3d8;
+}
+
+.level-hearth-hold-header span.ready,
+.level-hearth-hold-header span.complete {
+  color: #8cf0bd;
+}
+
+.level-objective-meter {
+  height: 5px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.level-objective-meter span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff9f43, #ffd166);
+  transition: width 0.12s linear;
+}
+
+.level-objective-steps {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  padding-left: 15px;
+  color: #91a9c2;
+  font-size: 8px;
+}
+
+.level-objective-steps li.complete {
+  color: #8cf0bd;
+}
+
+.level-objective-meter.overall {
+  height: 4px;
+  margin-top: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.level-objective-meter.overall span {
+  background: linear-gradient(90deg, #31b982, #8cf0bd);
+}
+
 .training-panel {
   position: absolute;
   top: 14px;
@@ -776,7 +878,21 @@ body {
     grid-template-columns: 1fr;
   }
   .hearth-panel {
+    width: min(218px, calc(50% - 18px));
     transform: scale(0.9);
     transform-origin: bottom left;
+  }
+  .level-objective-panel {
+    width: min(238px, calc(50% - 18px));
+    padding: 8px;
+  }
+  .level-objective-description,
+  .level-objective-steps {
+    font-size: 7px;
+  }
+  .level-hearth-hold-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
   }
 }

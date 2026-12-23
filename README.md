@@ -2,7 +2,7 @@
 
 A 2D space-themed puzzle and survival game set in alpine icefields.
 
-## Phase 17 Scope
+## Phase 18 Scope
 - **Core Concept & Design**: Defined in [docs/CONCEPT.md](docs/CONCEPT.md).
 - **Two Playable Levels**:
   1. **Level 1 — Frostbite Ridge**: Bellows mastery, ice-block sliding, rune switches, and thermal brazier melting.
@@ -21,6 +21,7 @@ A 2D space-themed puzzle and survival game set in alpine icefields.
 - **Periodic Token Wind**: Level-tuned gusts cycle with warning cues, alternate direction between events, and apply force only to tokens exposed on or near unguarded ledges. Stronger ledge-ahead pressure combines with token collision/fall physics; protected tokens remain undisturbed. Animated wind arrows, gust-transition messages, particles, and start/shift/end audio communicate the current direction and strength.
 - **Shearing Snow Cornices**: Multiple ledge cornices cycle through safe, warning, falling, and recovery states with live countdowns, fracture animation, collapse audio, and falling snow/ice fragments. A collapse opens a temporary crevasse, can knock tokens into hazards, and damages nearby explorers; storm and token gusts steer airborne fragments and debris.
 - **Controlled Tutorial Room**: Start with the optional guided tutorial before the campaign. Seven tracked objectives teach bellows positioning, forge alignment, directional exhale, bladder compression and release, and forge heating/cooling. Live alignment, pressure, airflow, and temperature indicators, animated guides, feedback, and audio cues support each step. Hazards are disabled, and completion lets players continue to Frostbite Ridge or practice again.
+- **Level 1 Objectives and Completion**: Frostbite Ridge requires both linked hearths to remain between 70° and 90° with airflow simultaneously for a configurable five-second hold, both Rune Plates activated, and entry into the extraction pod. A live countdown, network/plate progress, and temperature meters communicate progress; the hazard-free level ends with a Level 1 completion screen and a continue-to-Sector-2 option.
 
 ## Controls
 - **Move**: `W A S D` or `Arrow Keys`

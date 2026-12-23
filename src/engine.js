@@ -206,6 +206,23 @@
         motionSoundActive: false,
         lastImpactAt: -Infinity
       }));
+      const corniceDefs = def.cornices || this.grid.reduce((cornices, row, gy) => {
+        row.forEach((tile, gx) => {
+          if (tile === "CORNICE") cornices.push({ gx, gy });
+        });
+        return cornices;
+      }, []);
+      this.cornices = corniceDefs.map((cornice) => ({
+        gx: cornice.gx,
+        gy: cornice.gy,
+        cycle: cornice.cycle || 16,
+        phase: cornice.phase || 0,
+        warningDuration: cornice.warningDuration || 2.8,
+        collapseDuration: cornice.collapseDuration || 1.1,
+        recoveryDuration: cornice.recoveryDuration || 2.5,
+        state: "RESTING",
+        countdown: 0
+      }));
       this.unguardedLedgers = (def.unguardedLedgers || []).map((ledge) => ({
         gx: ledge.gx,
         gy: ledge.gy
@@ -765,6 +782,8 @@
         this.tokenWindEventTimer = 0;
       }
 
+      this.updateCornices();
+
       // Movement input
       let mx = 0;
       let my = 0;
@@ -866,16 +885,15 @@
         this.player.onGround = true;
       }
 
-      // Cracked ice & breaking snow cornice timers (only when standing on them)
-      if (this.player.onGround && (landedTile === "CRACKED" || landedTile === "CORNICE")) {
+      // Cracked ice breaks underfoot; cornices use their own timed hazard cycles.
+      if (this.player.onGround && landedTile === "CRACKED") {
         const gx = Math.floor(this.player.x / global.TILE_SIZE);
         const gy = Math.floor(this.player.y / global.TILE_SIZE);
         const key = `${gx},${gy}`;
         const prev = this.crackedTimers.get(key) || 0;
         const next = prev + dt;
         this.crackedTimers.set(key, next);
-        const collapseTime = landedTile === "CORNICE" ? 0.55 : 0.72;
-        if (next >= collapseTime) {
+        if (next >= 0.72) {
           this.grid[gy][gx] = "CREVASSE";
           global.GlacierAudio.crack();
           this.spawnParticles(
@@ -885,7 +903,7 @@
             Math.PI * 2,
             95,
             16,
-            landedTile === "CORNICE" ? "#eaf6ff" : "#8cd9ff",
+            "#8cd9ff",
             0.48
           );
         }
@@ -1160,8 +1178,15 @@
       // Update Particles
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const pt = this.particles[i];
+        if (pt.gravity) pt.vy += pt.gravity * dt;
+        if (pt.windAffected && this.tokenWindActive) {
+          pt.vx += this.tokenWindDirection * 100 * dt;
+        } else if (pt.windAffected && this.stormActive) {
+          pt.vx += Math.sign(this.levelDef.gustForce || -1) * 65 * dt;
+        }
         pt.x += pt.vx * dt;
         pt.y += pt.vy * dt;
+        if (pt.rotationSpeed) pt.rotation += pt.rotationSpeed * dt;
         pt.life -= dt;
         if (pt.life <= 0) {
           this.particles.splice(i, 1);
@@ -1335,6 +1360,116 @@
       return fromGx !== gx || fromGy !== gy;
     }
 
+    updateCornices() {
+      for (const cornice of this.cornices) {
+        const cycle = Math.max(
+          8,
+          cornice.cycle || 16,
+          cornice.warningDuration + cornice.collapseDuration + cornice.recoveryDuration + 1
+        );
+        const warningStart = cycle -
+          cornice.warningDuration -
+          cornice.collapseDuration -
+          cornice.recoveryDuration;
+        const phaseTime = (this.levelTime + cornice.phase) % cycle;
+        let nextState;
+        if (phaseTime < warningStart) {
+          nextState = "RESTING";
+          cornice.countdown = warningStart - phaseTime;
+        } else if (phaseTime < warningStart + cornice.warningDuration) {
+          nextState = "WARNING";
+          cornice.countdown = warningStart + cornice.warningDuration - phaseTime;
+        } else if (phaseTime < warningStart + cornice.warningDuration + cornice.collapseDuration) {
+          nextState = "FALLING";
+          cornice.countdown =
+            warningStart + cornice.warningDuration + cornice.collapseDuration - phaseTime;
+        } else {
+          nextState = "COLLAPSED";
+          cornice.countdown = cycle - phaseTime;
+        }
+
+        if (nextState !== cornice.state) {
+          if (nextState === "WARNING") {
+            global.GlacierAudio.corniceWarning();
+          } else if (nextState === "FALLING") {
+            this.collapseCornice(cornice);
+          } else if (nextState === "RESTING") {
+            this.grid[cornice.gy][cornice.gx] = "CORNICE";
+            this.spawnParticles(
+              cornice.gx * global.TILE_SIZE + global.TILE_SIZE / 2,
+              cornice.gy * global.TILE_SIZE + global.TILE_SIZE / 2,
+              -Math.PI / 2,
+              Math.PI,
+              32,
+              7,
+              "#eaf6ff",
+              0.38
+            );
+          }
+          cornice.state = nextState;
+        }
+      }
+    }
+
+    collapseCornice(cornice) {
+      const ts = global.TILE_SIZE;
+      const x = cornice.gx * ts + ts / 2;
+      const y = cornice.gy * ts + ts / 2;
+      this.grid[cornice.gy][cornice.gx] = "CREVASSE";
+      global.GlacierAudio.corniceCollapse();
+
+      const windDirection = this.tokenWindActive
+        ? this.tokenWindDirection
+        : this.stormActive
+          ? Math.sign(this.levelDef.gustForce || -1)
+          : 0;
+      const colors = ["#effaff", "#b9e8f7", "#7fc8e3"];
+      for (let index = 0; index < 24; index += 1) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 35 + Math.random() * 145;
+        this.particles.push({
+          x: x + (Math.random() - 0.5) * 22,
+          y: y + (Math.random() - 0.5) * 16,
+          vx: Math.cos(angle) * speed + windDirection * 45,
+          vy: Math.sin(angle) * speed - 35,
+          life: 0.65 + Math.random() * 0.6,
+          maxLife: 1.25,
+          color: colors[index % colors.length],
+          size: 2.5 + Math.random() * 4,
+          gravity: 260,
+          rotation: Math.random() * Math.PI,
+          rotationSpeed: (Math.random() - 0.5) * 9,
+          shape: "shard",
+          windAffected: true
+        });
+      }
+      this.spawnParticles(x, y - 10, Math.PI / 2, Math.PI, 85, 16, "#ffffff", 0.7);
+
+      for (const token of this.tokens) {
+        if (token.lost || token.falling) continue;
+        const d = dist(x, y, token.x, token.y);
+        if (d < ts * 0.48) {
+          this.beginTokenFall(token);
+        } else if (d < ts * 1.35) {
+          const angle = Math.atan2(token.y - y, token.x - x);
+          token.vx += Math.cos(angle) * 105 + windDirection * 70;
+          token.vy += Math.sin(angle) * 105;
+          this.playTokenImpact(token);
+        }
+      }
+
+      if (this.player.z <= 22 && dist(x, y, this.player.x, this.player.y) < ts + 4 &&
+        this.player.hurtTimer <= 0) {
+        const angle = Math.atan2(this.player.y - y, this.player.x - x);
+        this.player.vx += Math.cos(angle) * 125 + windDirection * 65;
+        this.player.vy += Math.sin(angle) * 125;
+        this.player.warmth = Math.max(0, this.player.warmth - 18);
+        this.player.hurtTimer = 0.9;
+        global.GlacierAudio.corniceImpact();
+        this.spawnParticles(this.player.x, this.player.y, 0, Math.PI * 2, 95, 10, "#eaf6ff", 0.36);
+      }
+    }
+
     getTokenWindExposure(token, direction) {
       if (!direction) return 0;
       const gx = Math.floor(token.x / global.TILE_SIZE);
@@ -1501,6 +1636,10 @@
           tokenWindStrength: this.tokenWindStrength || 0,
           tokenWindEvent: this.tokenWindEvent,
           tokenWindEventTimer: this.tokenWindEventTimer,
+          cornices: this.cornices.map((cornice) => ({
+            state: cornice.state,
+            countdown: Math.max(0, cornice.countdown)
+          })),
           tokensLost: this.tokensLost,
           exitUnlocked: this.exitUnlocked,
           stormActive: this.stormActive,
@@ -1532,10 +1671,21 @@
       // Draw grid tiles
       for (let gy = 0; gy < ROWS; gy++) {
         for (let gx = 0; gx < COLS; gx++) {
-          art.drawTile(ctx, this.grid[gy][gx], gx, gy, this.time, this.crackedTimers, this.grid);
+          const cornice = this.cornices.find((hazard) => hazard.gx === gx && hazard.gy === gy);
+          art.drawTile(
+            ctx,
+            this.grid[gy][gx],
+            gx,
+            gy,
+            this.time,
+            this.crackedTimers,
+            this.grid,
+            cornice
+          );
         }
       }
 
+      for (const cornice of this.cornices) art.drawCorniceHazard(ctx, cornice, this.time);
       for (const bridge of this.bridges) art.drawInflatableBridge(ctx, bridge, this.time);
 
       // Draw plates, braziers, bellows assemblies, exit
@@ -1562,9 +1712,23 @@
       for (const pt of this.particles) {
         ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
         ctx.fillStyle = pt.color;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-        ctx.fill();
+        if (pt.shape === "shard") {
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rotation || 0);
+          ctx.beginPath();
+          ctx.moveTo(0, -pt.size);
+          ctx.lineTo(pt.size * 0.55, 0);
+          ctx.lineTo(0, pt.size);
+          ctx.lineTo(-pt.size * 0.55, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.globalAlpha = 1;
       art.drawWindWarning(ctx, this.canvas.width, this.canvas.height, this.time, this.gustWarning, this.stormActive);

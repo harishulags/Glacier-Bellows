@@ -107,3 +107,9 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 ## 15. Periodic Wind Gusts
 - Every sector can define periodic token wind with direction, strength, duration, and cycle values. Wind warnings precede active gusts, and a HUD pill reports direction and strength.
 - Active gusts gradually push exposed tokens toward nearby ledges. Guarded ledges and active inflatable bridge cells remain safe, while unguarded ledges and crevasse tiles can cause tokens to fall.
+
+## 16. Shearing Snow Cornice Hazards
+- Multiple mountain ledges contain unstable snow cornices that repeat a staggered safe, warning, falling, and recovery cycle. Per-cornice countdowns and pulsing fracture visuals identify when each ledge is unsafe.
+- A shearing cornice opens a temporary crevasse, emits falling snow and ice fragments, and reforms after its recovery interval. Being caught near the collapse can knock the explorer back and drain warmth; standing on the collapsing shelf risks a fall.
+- Lightweight tokens on a breaking shelf fall, while nearby tokens can be shoved toward exposed edges. Storm and token-wind gusts steer airborne debris and amplify the danger.
+- Warning, collapse, and impact sounds complement the distinct inactive, warning, active, and collapsed visuals.

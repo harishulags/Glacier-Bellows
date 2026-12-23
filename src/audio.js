@@ -172,6 +172,21 @@
       this.playTone(480, 0.18, "sine", 0.07, 170);
     }
 
+    corniceWarning() {
+      this.playTone(520, 0.16, "triangle", 0.075, 330);
+      this.playTone(390, 0.18, "triangle", 0.055, 260);
+    }
+
+    corniceCollapse() {
+      this.playNoise(0.42, 780, 0.16);
+      this.playTone(170, 0.36, "sawtooth", 0.09, 55);
+    }
+
+    corniceImpact() {
+      this.playNoise(0.2, 1150, 0.11);
+      this.playTone(130, 0.2, "triangle", 0.08, 65);
+    }
+
     tokenWindStart() {
       this.playNoise(0.3, 620, 0.075);
       this.playTone(220, 0.24, "triangle", 0.07, 440);

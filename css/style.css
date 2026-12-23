@@ -130,6 +130,7 @@ body {
 .objective-pill,
 .airflow-pill,
 .wind-pill,
+.cornice-pill,
 .storm-pill {
   font-size: 12px;
   font-weight: 600;
@@ -139,6 +140,26 @@ body {
   border: 1px solid rgba(92, 225, 230, 0.3);
   color: var(--cyan);
   white-space: nowrap;
+}
+
+.cornice-pill {
+  background: rgba(131, 217, 239, 0.12);
+  border-color: rgba(131, 217, 239, 0.38);
+  color: #a7efff;
+}
+
+.cornice-pill.warning {
+  background: rgba(255, 179, 71, 0.18);
+  border-color: rgba(255, 179, 71, 0.58);
+  color: #ffd28b;
+  animation: windWarningPulse 0.5s infinite alternate;
+}
+
+.cornice-pill.active {
+  background: rgba(255, 92, 124, 0.2);
+  border-color: rgba(255, 92, 124, 0.62);
+  color: #ff9eb1;
+  animation: windWarningPulse 0.32s infinite alternate;
 }
 
 .airflow-pill {

@@ -128,7 +128,7 @@
       return grid[gy][gx];
     }
 
-    drawTile(ctx, tile, gx, gy, time, crackedTimers, grid = null) {
+    drawTile(ctx, tile, gx, gy, time, crackedTimers, grid = null, cornice = null) {
       const x = gx * TILE_SIZE;
       const y = gy * TILE_SIZE;
       const s = TILE_SIZE;
@@ -284,16 +284,20 @@
       }
 
       if (tile === "CORNICE") {
-        const key = `${gx},${gy}`;
-        const timer = crackedTimers.get(key) || 0;
-        const shake = timer > 0 ? Math.sin(time * 48) * 2 : 0;
+        const warning = cornice && cornice.state === "WARNING";
+        const falling = cornice && cornice.state === "FALLING";
+        const shake = warning
+          ? Math.sin(time * 48) * (1.3 + Math.sin(time * 11) * 0.6)
+          : falling
+            ? Math.sin(time * 75) * 2.5
+            : 0;
 
         // Abyssal chasm underneath
         ctx.fillStyle = "#040914";
         ctx.fillRect(x, y, s, s);
 
         // Overhanging snow cornice shelf
-        ctx.fillStyle = timer > 0 ? "#ffd9df" : "#e3f6ff";
+        ctx.fillStyle = falling ? "#ffd9df" : warning ? "#fff0ce" : "#e3f6ff";
         ctx.beginPath();
         ctx.moveTo(x + 2 + shake, y + 4 + shake);
         ctx.lineTo(x + s - 2 + shake, y + 4 + shake);
@@ -305,7 +309,7 @@
         ctx.fill();
 
         // Cornice warning fracture line
-        ctx.strokeStyle = timer > 0 ? "#ff5c7c" : "#ff9f43";
+        ctx.strokeStyle = falling ? "#ff5c7c" : warning ? "#ffb347" : "#83d9ef";
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(x + 8 + shake, y + 14 + shake);
@@ -314,8 +318,12 @@
         ctx.stroke();
 
         // Small warning triangle indicator
-        const pulse = 0.55 + 0.45 * Math.sin(time * 6);
-        ctx.fillStyle = `rgba(255, 159, 67, ${pulse.toFixed(2)})`;
+        const pulse = 0.55 + 0.45 * Math.sin(time * (warning ? 12 : 6));
+        ctx.fillStyle = falling
+          ? `rgba(255, 92, 124, ${pulse.toFixed(2)})`
+          : warning
+            ? `rgba(255, 159, 67, ${pulse.toFixed(2)})`
+            : "rgba(131, 217, 239, 0.75)";
         ctx.beginPath();
         ctx.moveTo(x + s / 2 + shake, y + 22 + shake);
         ctx.lineTo(x + s / 2 + 6 + shake, y + 32 + shake);
@@ -834,6 +842,49 @@
       // Inner bevel
       ctx.strokeStyle = "rgba(15, 45, 75, 0.35)";
       ctx.strokeRect(x + 7, y + 7, s - 14, s - 14);
+      ctx.restore();
+    }
+
+    drawCorniceHazard(ctx, cornice, time) {
+      const x = cornice.gx * TILE_SIZE;
+      const y = cornice.gy * TILE_SIZE;
+      const pulse = 0.72 + Math.sin(time * 8) * 0.18;
+      const state = cornice.state;
+      const label = state === "WARNING"
+        ? `MOVE ${cornice.countdown.toFixed(1)}`
+        : state === "FALLING"
+          ? "SHEARING"
+          : state === "COLLAPSED"
+            ? `GAP ${cornice.countdown.toFixed(1)}`
+            : `SAFE ${Math.ceil(cornice.countdown)}s`;
+      const color = state === "WARNING"
+        ? "#ffb347"
+        : state === "FALLING"
+          ? "#ff5c7c"
+          : state === "COLLAPSED"
+            ? "#9eb8cc"
+            : "#8ce8f4";
+
+      ctx.save();
+      ctx.globalAlpha = state === "RESTING" ? 0.78 : pulse;
+      ctx.fillStyle = "rgba(3, 10, 23, 0.78)";
+      ctx.fillRect(x + 4, y + 3, TILE_SIZE - 8, 11);
+      ctx.fillStyle = color;
+      ctx.font = "700 7px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, x + TILE_SIZE / 2, y + 8.5);
+
+      if (state === "WARNING" || state === "FALLING") {
+        const duration = state === "WARNING"
+          ? cornice.warningDuration
+          : cornice.collapseDuration;
+        const progress = 1 - Math.max(0, Math.min(1, cornice.countdown / duration));
+        ctx.fillStyle = "rgba(9, 20, 35, 0.78)";
+        ctx.fillRect(x + 5, y + TILE_SIZE - 5, TILE_SIZE - 10, 3);
+        ctx.fillStyle = color;
+        ctx.fillRect(x + 5, y + TILE_SIZE - 5, (TILE_SIZE - 10) * progress, 3);
+      }
       ctx.restore();
     }
 

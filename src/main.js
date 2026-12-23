@@ -12,6 +12,7 @@
   const stormPill = document.getElementById("stormPill");
   const tokenWindPill = document.getElementById("tokenWindPill");
   const tokenLostPill = document.getElementById("tokenLostPill");
+  const cornicePill = document.getElementById("cornicePill");
   const hearthCount = document.getElementById("hearthCount");
   const hearthNetworkSummary = document.getElementById("hearthNetworkSummary");
   const hearthList = document.getElementById("hearthList");
@@ -175,6 +176,26 @@
       }
       tokenLostPill.classList.toggle("hidden", hud.tokensLost === 0);
       tokenLostPill.textContent = `TOKENS LOST ${hud.tokensLost}`;
+      const corniceWarning = hud.cornices.find((cornice) => cornice.state === "WARNING");
+      const corniceFalling = hud.cornices.find((cornice) => cornice.state === "FALLING");
+      const collapsedCornices = hud.cornices.filter((cornice) => cornice.state === "COLLAPSED").length;
+      const nextCornice = hud.cornices
+        .filter((cornice) => cornice.state === "RESTING")
+        .sort((a, b) => a.countdown - b.countdown)[0];
+      cornicePill.classList.toggle("warning", Boolean(corniceWarning));
+      cornicePill.classList.toggle("active", Boolean(corniceFalling));
+      if (corniceFalling) {
+        cornicePill.textContent = `CORNICE SHEARING ${corniceFalling.countdown.toFixed(1)}s`;
+      } else if (corniceWarning) {
+        cornicePill.textContent = `MOVE! CORNICE ${corniceWarning.countdown.toFixed(1)}s`;
+      } else if (collapsedCornices) {
+        cornicePill.textContent = `OPEN CORNICE GAPS ${collapsedCornices}`;
+      } else if (nextCornice) {
+        cornicePill.textContent = `CORNICES SAFE · ${Math.ceil(nextCornice.countdown)}s`;
+      } else {
+        cornicePill.classList.add("hidden");
+      }
+      cornicePill.classList.toggle("hidden", hud.cornices.length === 0);
       stormPill.classList.toggle("hidden", !hud.stormActive && !hud.gustWarning);
       if (hud.stormActive) {
         stormPill.textContent = "GUST ACTIVE";

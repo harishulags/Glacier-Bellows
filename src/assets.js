@@ -888,6 +888,72 @@
       ctx.restore();
     }
 
+    drawTutorialGuide(ctx, player, assembly, brazier, aligned, positionReady, objectiveIndex, time) {
+      if (!assembly || !brazier) return;
+      const sourceX = assembly.gx * TILE_SIZE + TILE_SIZE / 2;
+      const sourceY = assembly.gy * TILE_SIZE + TILE_SIZE / 2;
+      const targetX = brazier.gx * TILE_SIZE + TILE_SIZE / 2;
+      const targetY = brazier.gy * TILE_SIZE + TILE_SIZE / 2;
+      const pulse = 0.62 + Math.sin(time * 5) * 0.18;
+      const guideColor = aligned ? "#5cf2a7" : "#ffbe55";
+      const dx = targetX - sourceX;
+      const dy = targetY - sourceY;
+      const length = Math.hypot(dx, dy) || 1;
+      const unitX = dx / length;
+      const unitY = dy / length;
+      const arrowX = sourceX + dx * 0.55;
+      const arrowY = sourceY + dy * 0.55;
+
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.strokeStyle = guideColor;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(sourceX + unitX * 18, sourceY + unitY * 18);
+      ctx.lineTo(targetX - unitX * 20, targetY - unitY * 20);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.moveTo(arrowX + unitX * 9, arrowY + unitY * 9);
+      ctx.lineTo(arrowX - unitX * 7 - unitY * 6, arrowY - unitY * 7 + unitX * 6);
+      ctx.moveTo(arrowX + unitX * 9, arrowY + unitY * 9);
+      ctx.lineTo(arrowX - unitX * 7 + unitY * 6, arrowY - unitY * 7 - unitX * 6);
+      ctx.stroke();
+
+      ctx.strokeStyle = guideColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(targetX, targetY, 24 + Math.sin(time * 6) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = guideColor;
+      ctx.font = "bold 9px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(aligned ? "ALIGNED" : "AIM AT FORGE", targetX, targetY - 30);
+      ctx.fillText("AIRFLOW", arrowX, arrowY - 11);
+
+      if (!positionReady && objectiveIndex === 0) {
+        ctx.strokeStyle = `rgba(92, 225, 230, ${pulse.toFixed(2)})`;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(sourceX, sourceY, 42, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      if (objectiveIndex === 2) {
+        const aimX = player.x + Math.cos(player.aimAngle) * 38;
+        const aimY = player.y + Math.sin(player.aimAngle) * 38;
+        ctx.strokeStyle = guideColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(player.x, player.y);
+        ctx.lineTo(aimX, aimY);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     drawToken(ctx, token, time) {
       if (token.lost) return;
       ctx.save();

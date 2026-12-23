@@ -13,6 +13,45 @@
   const MIN_HEARTH_AIRFLOW = 0.2;
   const HEARTH_HEATING_RATE = 42;
   const HEARTH_COOLING_RATE = 3.5;
+  const TRAINING_PRESSURE_TARGET = 65;
+  const TRAINING_AIM_TOLERANCE = 0.18;
+  const TRAINING_OBJECTIVES = [
+    {
+      id: "position",
+      title: "Position at the Bellows",
+      instruction: "Walk close to the bellows station until its interaction prompt appears."
+    },
+    {
+      id: "align",
+      title: "Align with the Forge",
+      instruction: "Move the mouse over the Training Forge. The guide lane turns green when aligned."
+    },
+    {
+      id: "aimed-gust",
+      title: "Aim and Exhale",
+      instruction: "Keep the forge aligned, then press F or click the forge to send a directional gust."
+    },
+    {
+      id: "compress",
+      title: "Compress the Bladder",
+      instruction: "Return to the station and hold E or its bladder until stored pressure reaches 65%."
+    },
+    {
+      id: "release",
+      title: "Release the Air",
+      instruction: "Let go of E or the bladder. Watch the stored pressure become flowing air."
+    },
+    {
+      id: "heat",
+      title: "Warm the Forge",
+      instruction: "Follow the airflow and watch the forge temperature rise to 35°."
+    },
+    {
+      id: "cool",
+      title: "Control the Temperature",
+      instruction: "Stop pumping. Observe the airflow fade and the forge cool by 2°."
+    }
+  ];
 
   function clamp(val, min, max) {
     return Math.max(min, Math.min(max, val));
@@ -35,7 +74,7 @@
       this.ctx = canvas.getContext("2d");
       this.callbacks = callbacks || {};
 
-      this.state = "TITLE"; // TITLE, PLAYING, PAUSED, LEVEL_CLEAR, GAME_OVER, VICTORY
+      this.state = "TITLE"; // TITLE, PLAYING, PAUSED, LEVEL_CLEAR, GAME_OVER, VICTORY, TUTORIAL_COMPLETE
       this.levelIndex = 0;
       this.time = 0;
       this.lastDt = 1 / 60;
@@ -104,6 +143,10 @@
         landSquash: 0,
         falling: false
       };
+      if (def.tutorialRoom) {
+        this.mouse.x = this.player.x - 100;
+        this.mouse.y = this.player.y;
+      }
 
       this.plates = def.plates.map((p) => ({ gx: p.gx, gy: p.gy, active: false }));
       this.braziers = def.braziers.map((b, index) => {
@@ -223,6 +266,20 @@
         state: "RESTING",
         countdown: 0
       }));
+      this.trainingObjectiveIndex = 0;
+      this.trainingCompletedObjectives = [];
+      this.trainingFeedback = TRAINING_OBJECTIVES[0].instruction;
+      this.trainingPositionReady = false;
+      this.trainingAimAligned = false;
+      this.trainingReleasePressure = 0;
+      this.trainingManualExhaleComplete = false;
+      this.trainingPeakTemperature = 0;
+      this.trainingAssembly = def.tutorialRoom
+        ? this.bellowsAssemblies[def.trainingAssembly]
+        : null;
+      this.trainingBrazier = def.tutorialRoom
+        ? this.braziers[def.trainingBrazier]
+        : null;
       this.unguardedLedgers = (def.unguardedLedgers || []).map((ledge) => ({
         gx: ledge.gx,
         gy: ledge.gy
@@ -250,7 +307,7 @@
 
       if (startPlaying) {
         this.state = "PLAYING";
-        if (global.GlacierTutorial) {
+        if (global.GlacierTutorial && !def.tutorialRoom) {
           if (index === 0) {
             global.GlacierTutorial.trigger("move", 8);
           } else if (index === 1) {
@@ -259,6 +316,16 @@
         }
       }
       this.emitHud();
+    }
+
+    startTutorial() {
+      const tutorialIndex = global.GlacierLevels.findIndex((level) => level.tutorialRoom);
+      if (tutorialIndex < 0) {
+        throw new Error("The controlled tutorial room is missing from GlacierLevels.");
+      }
+      this.totalTime = 0;
+      this.restarts = 0;
+      this.loadLevel(tutorialIndex, true);
     }
 
     startCampaign(levelIdx = 0) {
@@ -447,6 +514,9 @@
       }
 
       const releasedPressure = assembly.pressure;
+      if (this.levelDef.tutorialRoom && assembly === this.trainingAssembly) {
+        this.trainingReleasePressure = releasedPressure;
+      }
       assembly.pressure = MIN_PRESSURE;
       const ax = assembly.gx * global.TILE_SIZE + global.TILE_SIZE / 2;
       const ay = assembly.gy * global.TILE_SIZE + global.TILE_SIZE / 2;
@@ -472,7 +542,7 @@
       );
       assembly.airflowTimer = assembly.flowPressure / AIRFLOW_PRESSURE_CONSUMPTION;
       global.GlacierAudio.bellowsActivate();
-      if (global.GlacierTutorial) {
+      if (global.GlacierTutorial && !this.levelDef.tutorialRoom) {
         global.GlacierTutorial.trigger("airflow", 9);
       }
 
@@ -520,6 +590,7 @@
       const coneHalf = overcharged ? 0.65 : 0.52;
       const impulse = overcharged ? 260 : 185;
       const aim = this.player.aimAngle;
+      let trainingForgeHit = false;
 
       // Visual wind cone
       this.spawnParticles(
@@ -586,9 +657,15 @@
           const angTo = Math.atan2(by - this.player.y, bx - this.player.x);
           if (Math.abs(angleDiff(angTo, aim)) <= coneHalf) {
             this.heatBrazier(br, 28);
+            if (br === this.trainingBrazier) trainingForgeHit = true;
             this.spawnParticles(bx, by, -Math.PI / 2, Math.PI * 2, 70, 14, "#ffbe55", 0.5);
           }
         }
+      }
+      if (this.levelDef.tutorialRoom &&
+        this.trainingObjectiveIndex === 2 &&
+        trainingForgeHit) {
+        this.trainingManualExhaleComplete = true;
       }
     }
 
@@ -1023,7 +1100,8 @@
         }
         if (p.active) activePlates += 1;
       }
-      this.exitUnlocked = activePlates === this.plates.length;
+      this.exitUnlocked = !this.levelDef.tutorialRoom &&
+        activePlates === this.plates.length;
 
       // Collect Ember Shards (lightweight tokens affected by wind gusts)
       for (const s of this.shards) {
@@ -1144,11 +1222,20 @@
       if (this.state !== "PLAYING") return;
       const requiredHearths = this.braziers.filter((br) => br.required);
       const completedHearths = requiredHearths.filter((br) => br.completed).length;
-      this.exitUnlocked = this.plates.every((plate) => plate.active) &&
+      this.exitUnlocked = !this.levelDef.tutorialRoom &&
+        this.plates.every((plate) => plate.active) &&
         completedHearths === requiredHearths.length;
 
+      if (this.levelDef.tutorialRoom) {
+        this.updateTrainingTutorial();
+        if (this.state !== "PLAYING") {
+          this.emitHud();
+          return;
+        }
+      }
+
       // Contextual tutorial triggers
-      if (global.GlacierTutorial) {
+      if (global.GlacierTutorial && !this.levelDef.tutorialRoom) {
         global.GlacierTutorial.update(dt);
         if (this.levelTime > 2.2 && spd > 30) {
           global.GlacierTutorial.trigger("jump", 8);
@@ -1194,7 +1281,7 @@
       }
 
       // Check Exit Pod
-      if (this.exitUnlocked) {
+      if (this.exitUnlocked && !this.levelDef.tutorialRoom) {
         const ex = this.exit.gx * global.TILE_SIZE + global.TILE_SIZE / 2;
         const ey = this.exit.gy * global.TILE_SIZE + global.TILE_SIZE / 2;
         if (dist(this.player.x, this.player.y, ex, ey) < 22) {
@@ -1203,6 +1290,93 @@
       }
 
       this.emitHud();
+    }
+
+    updateTrainingTutorial() {
+      const assembly = this.trainingAssembly;
+      const brazier = this.trainingBrazier;
+      if (!assembly || !brazier) return;
+
+      const tileSize = global.TILE_SIZE;
+      const assemblyX = assembly.gx * tileSize + tileSize / 2;
+      const assemblyY = assembly.gy * tileSize + tileSize / 2;
+      const forgeX = brazier.gx * tileSize + tileSize / 2;
+      const forgeY = brazier.gy * tileSize + tileSize / 2;
+      const playerToAssembly = dist(this.player.x, this.player.y, assemblyX, assemblyY);
+      const playerToForge = dist(this.player.x, this.player.y, forgeX, forgeY);
+      const forgeAngle = Math.atan2(forgeY - this.player.y, forgeX - this.player.x);
+      this.trainingPositionReady = playerToAssembly <= 68;
+      this.trainingAimAligned = this.trainingPositionReady &&
+        Math.abs(angleDiff(this.player.aimAngle, forgeAngle)) <= TRAINING_AIM_TOLERANCE;
+
+      switch (this.trainingObjectiveIndex) {
+        case 0:
+          if (this.trainingPositionReady) {
+            this.advanceTrainingObjective("Station reached. Align the airflow with the forge.");
+          }
+          break;
+        case 1:
+          if (this.trainingAimAligned) {
+            this.advanceTrainingObjective("Alignment confirmed. Send a gust toward the forge.");
+          }
+          break;
+        case 2:
+          if (this.trainingManualExhaleComplete) {
+            this.trainingManualExhaleComplete = false;
+            this.advanceTrainingObjective("Directional gust delivered. Return to the bladder.");
+          }
+          break;
+        case 3:
+          if (assembly.pressure >= TRAINING_PRESSURE_TARGET) {
+            this.advanceTrainingObjective("Pressure stored. Release the control to send airflow.");
+          } else if (this.trainingReleasePressure > 0) {
+            if (this.trainingReleasePressure >= TRAINING_PRESSURE_TARGET) {
+              this.advanceTrainingObjective("Pressure stored. Release the control to send airflow.");
+            } else {
+              this.trainingFeedback = "Hold the control longer to reach 65% pressure before release.";
+              this.trainingReleasePressure = 0;
+            }
+          }
+          break;
+        case 4:
+          if (this.trainingReleasePressure >= TRAINING_PRESSURE_TARGET &&
+            assembly.flowPressure > 0) {
+            this.trainingReleasePressure = 0;
+            this.advanceTrainingObjective("Air is flowing. Watch the forge temperature rise.");
+          }
+          break;
+        case 5:
+          this.trainingPeakTemperature = Math.max(this.trainingPeakTemperature, brazier.temp);
+          if (brazier.temp >= 35) {
+            this.advanceTrainingObjective("Forge warmed. Let the airflow stop and observe cooling.");
+          }
+          break;
+        case 6:
+          this.trainingPeakTemperature = Math.max(this.trainingPeakTemperature, brazier.temp);
+          if (assembly.flowPressure <= 0 &&
+            brazier.heatBuffer <= 0 &&
+            brazier.temp <= this.trainingPeakTemperature - 2) {
+            this.advanceTrainingObjective("Temperature control demonstrated. Tutorial complete!");
+          }
+          break;
+        default:
+          break;
+      }
+    }
+
+    advanceTrainingObjective(feedback) {
+      const objective = TRAINING_OBJECTIVES[this.trainingObjectiveIndex];
+      if (!objective) return;
+      this.trainingCompletedObjectives.push(objective.id);
+      this.trainingObjectiveIndex += 1;
+      this.trainingFeedback = feedback;
+      global.GlacierAudio.tutorialStepComplete();
+
+      if (this.trainingObjectiveIndex >= TRAINING_OBJECTIVES.length) {
+        this.state = "TUTORIAL_COMPLETE";
+        global.GlacierAudio.tutorialComplete();
+        this.emitState();
+      }
     }
 
     updateHearths(dt) {
@@ -1570,8 +1744,15 @@
     }
 
     triggerLevelWin() {
+      if (this.levelDef.tutorialRoom) {
+        this.state = "TUTORIAL_COMPLETE";
+        this.emitState();
+        return;
+      }
       global.GlacierAudio.win();
-      if (this.levelIndex < global.GlacierLevels.length - 1) {
+      const campaignLevels = global.GlacierLevels.filter((level) => !level.tutorialRoom);
+      const campaignIndex = campaignLevels.indexOf(this.levelDef);
+      if (campaignIndex < campaignLevels.length - 1) {
         this.state = "LEVEL_CLEAR";
       } else {
         this.state = "VICTORY";
@@ -1640,6 +1821,25 @@
             state: cornice.state,
             countdown: Math.max(0, cornice.countdown)
           })),
+          training: this.levelDef.tutorialRoom
+            ? {
+              objectiveIndex: this.trainingObjectiveIndex,
+              objectives: TRAINING_OBJECTIVES.map((objective) => ({
+                id: objective.id,
+                title: objective.title
+              })),
+              completedObjectives: this.trainingCompletedObjectives.slice(),
+              currentObjective: TRAINING_OBJECTIVES[this.trainingObjectiveIndex] || null,
+              feedback: this.trainingFeedback,
+              positionReady: this.trainingPositionReady,
+              aimAligned: this.trainingAimAligned,
+              pressure: this.trainingAssembly ? this.trainingAssembly.pressure : 0,
+              airflow: this.trainingAssembly ? this.trainingAssembly.flowPressure : 0,
+              forgeTemperature: this.trainingBrazier ? this.trainingBrazier.temp : 0,
+              forgeMode: this.trainingBrazier ? this.trainingBrazier.thermalMode : "STABLE",
+              direction: this.trainingAssembly && this.trainingAssembly.dir.x < 0 ? -1 : 1
+            }
+            : null,
           tokensLost: this.tokensLost,
           exitUnlocked: this.exitUnlocked,
           stormActive: this.stormActive,
@@ -1687,6 +1887,18 @@
 
       for (const cornice of this.cornices) art.drawCorniceHazard(ctx, cornice, this.time);
       for (const bridge of this.bridges) art.drawInflatableBridge(ctx, bridge, this.time);
+      if (this.levelDef.tutorialRoom) {
+        art.drawTutorialGuide(
+          ctx,
+          this.player,
+          this.trainingAssembly,
+          this.trainingBrazier,
+          this.trainingAimAligned,
+          this.trainingPositionReady,
+          this.trainingObjectiveIndex,
+          this.time
+        );
+      }
 
       // Draw plates, braziers, bellows assemblies, exit
       for (const p of this.plates) art.drawPlate(ctx, p, this.time);
@@ -1699,7 +1911,9 @@
           .filter(Boolean);
         art.drawBellowsAssembly(ctx, a, a === nearestBellows, this.time, linkedHearths);
       }
-      art.drawExitPod(ctx, this.exit, this.exitUnlocked, this.time);
+      if (!this.levelDef.tutorialRoom) {
+        art.drawExitPod(ctx, this.exit, this.exitUnlocked, this.time);
+      }
 
       // Draw shards, blocks, wisps, player
       for (const s of this.shards) art.drawShard(ctx, s, this.time);

@@ -113,3 +113,9 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 - A shearing cornice opens a temporary crevasse, emits falling snow and ice fragments, and reforms after its recovery interval. Being caught near the collapse can knock the explorer back and drain warmth; standing on the collapsing shelf risks a fall.
 - Lightweight tokens on a breaking shelf fall, while nearby tokens can be shoved toward exposed edges. Storm and token-wind gusts steer airborne debris and amplify the danger.
 - Warning, collapse, and impact sounds complement the distinct inactive, warning, active, and collapsed visuals.
+
+## 17. Level 1 — Controlled Tutorial Room
+- The title screen offers an optional, hazard-free training room without changing the order or progression of the two campaign sectors.
+- Seven step-by-step objectives teach positioning beside a bellows, aligning its direction with a forge, delivering an aimed gust, compressing and releasing the bladder, and observing forge heating and cooling.
+- A live tutorial panel tracks completed/current objectives and reports alignment, bladder pressure, airflow, forge temperature, and completion feedback. Animated alignment and airflow guides, responsive forge visuals, and completion audio reinforce the player’s actions.
+- The forge temperature is driven by the existing airflow and thermal simulation; the room disables storms, cornices, token wind, and warmth decay. On completion, players may continue to Frostbite Ridge or repeat training.

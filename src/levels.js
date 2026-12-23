@@ -173,6 +173,56 @@
         { gx: 8, gy: 3, vx: 0, vy: 62, minX: 7, maxX: 11, minY: 2, maxY: 9 },
         { gx: 13, gy: 6, vx: 68, vy: 0, minX: 11, maxX: 15, minY: 4, maxY: 8 }
       ]
+    },
+    {
+      id: 0,
+      name: "Training Room: Cryo-Bellows Basics",
+      subtitle: "Controlled Tutorial Room",
+      hint: "Follow each objective to practice bellows alignment, pressure control, and forge airflow.",
+      tutorialRoom: true,
+      trainingAssembly: 0,
+      trainingBrazier: 0,
+      hasStorm: false,
+      warmthDecay: 0,
+      playerStart: { gx: 2, gy: 6 },
+      exit: { gx: 18, gy: 9 },
+      requireAllBraziersStoked: false,
+      grid: parseGrid([
+        "####################",
+        "#..................#",
+        "#..................#",
+        "#..................#",
+        "#..................#",
+        "#..................#",
+        "#..................#",
+        "#..................#",
+        "#..................#",
+        "#..................#",
+        "#..................#",
+        "####################"
+      ]),
+      plates: [],
+      braziers: [
+        {
+          gx: 8,
+          gy: 6,
+          meltRadius: 0,
+          name: "Training Forge",
+          required: false,
+          requiredTemp: 35,
+          maxRequiredTemp: 85,
+          temp: 0
+        }
+      ],
+      bellowsAssemblies: [
+        { gx: 5, gy: 6, dir: { x: 1, y: 0 }, linkedBrazier: 0, linkedHearths: [0] }
+      ],
+      bridges: [],
+      blocks: [],
+      tokens: [],
+      unguardedLedgers: [],
+      shards: [],
+      wisps: []
     }
   ];
 

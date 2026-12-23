@@ -21,10 +21,25 @@
   const tutorialTitle = document.getElementById("tutorialTitle");
   const tutorialText = document.getElementById("tutorialText");
   const tutorialToggleBtn = document.getElementById("tutorialToggleBtn");
+  const hearthPanel = document.getElementById("hearthPanel");
+  const trainingPanel = document.getElementById("trainingPanel");
+  const trainingProgress = document.getElementById("trainingProgress");
+  const trainingStepTitle = document.getElementById("trainingStepTitle");
+  const trainingInstruction = document.getElementById("trainingInstruction");
+  const trainingFeedback = document.getElementById("trainingFeedback");
+  const trainingObjectives = document.getElementById("trainingObjectives");
+  const trainingAlignment = document.getElementById("trainingAlignment");
+  const trainingPressure = document.getElementById("trainingPressure");
+  const trainingPressureValue = document.getElementById("trainingPressureValue");
+  const trainingAirflow = document.getElementById("trainingAirflow");
+  const trainingAirflowValue = document.getElementById("trainingAirflowValue");
+  const trainingTemperature = document.getElementById("trainingTemperature");
+  const trainingTemperatureValue = document.getElementById("trainingTemperatureValue");
 
   const titleOverlay = document.getElementById("titleOverlay");
   const pauseOverlay = document.getElementById("pauseOverlay");
   const levelClearOverlay = document.getElementById("levelClearOverlay");
+  const trainingCompleteOverlay = document.getElementById("trainingCompleteOverlay");
   const gameOverOverlay = document.getElementById("gameOverOverlay");
   const victoryOverlay = document.getElementById("victoryOverlay");
 
@@ -128,8 +143,67 @@
     }
   }
 
+  function syncTrainingHud(training) {
+    const active = Boolean(training);
+    trainingPanel.classList.toggle("hidden", !active);
+    hearthPanel.classList.toggle("hidden", active);
+    if (!active) return;
+
+    while (trainingObjectives.children.length < training.objectives.length) {
+      const item = document.createElement("li");
+      item.className = "training-objective";
+      trainingObjectives.append(item);
+    }
+    while (trainingObjectives.children.length > training.objectives.length) {
+      trainingObjectives.lastElementChild.remove();
+    }
+
+    const completed = new Set(training.completedObjectives);
+    training.objectives.forEach((objective, index) => {
+      const item = trainingObjectives.children[index];
+      item.textContent = `${completed.has(objective.id) ? "✓" : index + 1} ${objective.title}`;
+      item.classList.toggle("complete", completed.has(objective.id));
+      item.classList.toggle(
+        "current",
+        index === training.objectiveIndex && !completed.has(objective.id)
+      );
+    });
+
+    const count = training.objectives.length;
+    trainingProgress.textContent = training.objectiveIndex >= count
+      ? `${count}/${count} COMPLETE`
+      : `STEP ${training.objectiveIndex + 1}/${count}`;
+    trainingStepTitle.textContent = training.currentObjective
+      ? training.currentObjective.title
+      : "All objectives complete";
+    trainingInstruction.textContent = training.currentObjective
+      ? training.currentObjective.instruction
+      : "Training complete. Continue to Frostbite Ridge when ready.";
+    trainingFeedback.textContent = training.feedback;
+    trainingAlignment.textContent = training.aimAligned
+      ? `ALIGNED ${training.direction > 0 ? "→" : "←"}`
+      : training.positionReady
+        ? "AIM AT FORGE"
+        : "MOVE TO STATION";
+    trainingAlignment.classList.toggle("aligned", training.aimAligned);
+    trainingPressure.style.width = `${training.pressure}%`;
+    trainingPressureValue.textContent = `${Math.round(training.pressure)}%`;
+    trainingAirflow.style.width = `${training.airflow}%`;
+    trainingAirflowValue.textContent = `${Math.round(training.airflow)}%`;
+    trainingTemperature.style.width = `${training.forgeTemperature}%`;
+    trainingTemperatureValue.textContent =
+      `${training.forgeTemperature.toFixed(0)}° · ${training.forgeMode}`;
+  }
+
   function showOnlyOverlay(target) {
-    [titleOverlay, pauseOverlay, levelClearOverlay, gameOverOverlay, victoryOverlay].forEach((el) => {
+    [
+      titleOverlay,
+      pauseOverlay,
+      levelClearOverlay,
+      trainingCompleteOverlay,
+      gameOverOverlay,
+      victoryOverlay
+    ].forEach((el) => {
       el.classList.toggle("hidden", el !== target);
     });
   }
@@ -150,9 +224,12 @@
         hud.hearthNetworksComplete,
         hud.hearthNetworksRequired
       );
-      objectivePill.textContent = hud.exitUnlocked
-        ? "Pod Unlocked!"
-        : `Plates: ${hud.platesActive}/${hud.platesTotal} · Hearths: ${hud.hearthsComplete}/${hud.hearthsRequired}`;
+      syncTrainingHud(hud.training);
+      objectivePill.textContent = hud.training
+        ? `TRAINING ${Math.min(hud.training.objectiveIndex + 1, hud.training.objectives.length)}/${hud.training.objectives.length}`
+        : hud.exitUnlocked
+          ? "Pod Unlocked!"
+          : `Plates: ${hud.platesActive}/${hud.platesTotal} · Hearths: ${hud.hearthsComplete}/${hud.hearthsRequired}`;
       airflowPill.textContent = `AIRFLOW ${hud.airflowPercent}%`;
       airflowPill.classList.toggle("flow-active", hud.airflowActive);
       const hasWindEvent = Boolean(hud.tokenWindEvent && hud.tokenWindEventTimer > 0);
@@ -202,7 +279,7 @@
       } else if (hud.gustWarning) {
         stormPill.textContent = "WIND INCOMING";
       }
-      if (hud.tutorial && engine.state === "PLAYING") {
+      if (hud.tutorial && !hud.training && engine.state === "PLAYING") {
         tutorialTitle.textContent = hud.tutorial.title;
         tutorialText.textContent = hud.tutorial.text;
         tutorialBanner.classList.remove("hidden");
@@ -224,6 +301,8 @@
         clearTitle.textContent = `${info.levelName} Complete`;
         clearStats.textContent = `Cleared in ${info.levelTime.toFixed(1)}s with ${info.warmth}% Suit Warmth remaining.`;
         showOnlyOverlay(levelClearOverlay);
+      } else if (state === "TUTORIAL_COMPLETE") {
+        showOnlyOverlay(trainingCompleteOverlay);
       } else if (state === "GAME_OVER") {
         loseTitle.textContent = info.loseInfo.title;
         loseReason.textContent = info.loseInfo.reason;
@@ -236,6 +315,10 @@
   });
 
   // UI Buttons
+  document.getElementById("startTutorialBtn").addEventListener("click", () => {
+    engine.startTutorial();
+    showOnlyOverlay(null);
+  });
   document.getElementById("startCampaignBtn").addEventListener("click", () => {
     engine.startCampaign(0);
     showOnlyOverlay(null);
@@ -255,6 +338,14 @@
   });
   document.getElementById("nextLevelBtn").addEventListener("click", () => {
     engine.loadLevel(1, true);
+    showOnlyOverlay(null);
+  });
+  document.getElementById("continueToSector1Btn").addEventListener("click", () => {
+    engine.startCampaign(0);
+    showOnlyOverlay(null);
+  });
+  document.getElementById("repeatTutorialBtn").addEventListener("click", () => {
+    engine.startTutorial();
     showOnlyOverlay(null);
   });
   document.getElementById("replayLevelBtn").addEventListener("click", () => {

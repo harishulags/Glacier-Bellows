@@ -11,7 +11,7 @@
   <div class="app-shell">
     <header class="hud-bar">
       <div class="hud-brand">
-        <span class="brand-badge">PHASE 16</span>
+        <span class="brand-badge">PHASE 17</span>
         <div>
           <h1 class="brand-title">GLACIER BELLOWS</h1>
           <p id="sectorLabel" class="sector-label">Sector 1: Frostbite Ridge</p>
@@ -66,6 +66,35 @@
         <div id="hearthList" class="hearth-list"></div>
       </aside>
 
+      <aside id="trainingPanel" class="training-panel hidden" aria-live="polite" aria-label="Guided Bellows Tutorial">
+        <div class="training-panel-header">
+          <strong>CONTROLLED TUTORIAL</strong>
+          <span id="trainingProgress">STEP 1/7</span>
+        </div>
+        <strong id="trainingStepTitle" class="training-step-title">Position at the Bellows</strong>
+        <p id="trainingInstruction" class="training-instruction"></p>
+        <ol id="trainingObjectives" class="training-objectives"></ol>
+        <p id="trainingFeedback" class="training-feedback" role="status"></p>
+        <div class="training-readouts">
+          <div class="training-alignment">
+            <span>ALIGNMENT</span>
+            <strong id="trainingAlignment">MOVE TO STATION</strong>
+          </div>
+          <div class="training-meter-row">
+            <span>BLADDER <strong id="trainingPressureValue">0%</strong></span>
+            <div class="training-meter-track"><span id="trainingPressure" class="pressure-meter"></span></div>
+          </div>
+          <div class="training-meter-row">
+            <span>AIRFLOW <strong id="trainingAirflowValue">0%</strong></span>
+            <div class="training-meter-track"><span id="trainingAirflow" class="airflow-meter"></span></div>
+          </div>
+          <div class="training-meter-row">
+            <span>FORGE <strong id="trainingTemperatureValue">0°</strong></span>
+            <div class="training-meter-track"><span id="trainingTemperature" class="temperature-meter"></span></div>
+          </div>
+        </div>
+      </aside>
+
       <!-- Non-intrusive Contextual Tutorial Banner (docked in top horizon) -->
       <aside id="tutorialBanner" class="tutorial-banner hidden" aria-live="polite">
         <span class="tutorial-badge">TUTORIAL</span>
@@ -114,8 +143,24 @@
           </div>
 
           <div class="cta-row">
+            <button id="startTutorialBtn" class="btn secondary">Start Guided Tutorial</button>
             <button id="startCampaignBtn" class="btn primary">Launch Sector 1</button>
             <button id="startLevel2Btn" class="btn secondary">Jump to Sector 2</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Guided tutorial completion -->
+      <section id="trainingCompleteOverlay" class="overlay hidden">
+        <div class="overlay-card compact success">
+          <p class="eyebrow">TRAINING COMPLETE</p>
+          <h2>Airflow Under Control</h2>
+          <p class="lead">
+            You aligned the bellows, controlled bladder pressure, directed airflow, and observed the forge heat and cool.
+          </p>
+          <div class="cta-row">
+            <button id="continueToSector1Btn" class="btn primary">Continue to Frostbite Ridge</button>
+            <button id="repeatTutorialBtn" class="btn secondary">Practice Again</button>
           </div>
         </div>
       </section>

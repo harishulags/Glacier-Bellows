@@ -187,6 +187,16 @@
       this.playTone(130, 0.2, "triangle", 0.08, 65);
     }
 
+    tutorialStepComplete() {
+      this.playTone(587.33, 0.14, "sine", 0.075, 783.99);
+    }
+
+    tutorialComplete() {
+      [523.25, 659.25, 783.99].forEach((note, index) => {
+        setTimeout(() => this.playTone(note, 0.2, "triangle", 0.11), index * 90);
+      });
+    }
+
     tokenWindStart() {
       this.playNoise(0.3, 620, 0.075);
       this.playTone(220, 0.24, "triangle", 0.07, 440);

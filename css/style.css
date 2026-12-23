@@ -270,6 +270,133 @@ body {
   pointer-events: none;
 }
 
+.training-panel {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: min(292px, calc(100% - 28px));
+  padding: 12px;
+  background: rgba(8, 19, 38, 0.94);
+  border: 1px solid rgba(92, 225, 230, 0.48);
+  border-radius: 11px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  z-index: 6;
+}
+
+.training-panel-header,
+.training-alignment,
+.training-meter-row > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.training-panel-header {
+  margin-bottom: 8px;
+  color: #a7efff;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+
+.training-panel-header span,
+.training-alignment strong {
+  color: #ffd166;
+  font-variant-numeric: tabular-nums;
+}
+
+.training-step-title {
+  display: block;
+  color: var(--text-main);
+  font-size: 13px;
+}
+
+.training-instruction {
+  margin: 4px 0 8px;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.training-objectives {
+  display: grid;
+  gap: 3px;
+  margin: 0 0 8px;
+  padding-left: 18px;
+  color: #91a9c2;
+  font-size: 9px;
+}
+
+.training-objective.current {
+  color: #ffd166;
+  font-weight: 700;
+}
+
+.training-objective.complete {
+  color: #8cf0bd;
+}
+
+.training-feedback {
+  min-height: 23px;
+  margin-bottom: 8px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: rgba(92, 242, 167, 0.09);
+  color: #a7f3d0;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.training-readouts {
+  display: grid;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.training-alignment,
+.training-meter-row > span {
+  color: #99b4ca;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.training-alignment strong {
+  color: #ffbe55;
+}
+
+.training-alignment strong.aligned {
+  color: #8cf0bd;
+}
+
+.training-meter-track {
+  height: 5px;
+  margin-top: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.training-meter-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.12s linear;
+}
+
+.training-meter-track .pressure-meter {
+  background: linear-gradient(90deg, #38bdf8, #5ce1e6);
+}
+
+.training-meter-track .airflow-meter {
+  background: linear-gradient(90deg, #31b982, #8cf0bd);
+}
+
+.training-meter-track .temperature-meter {
+  background: linear-gradient(90deg, #ff8c42, #ffd166);
+}
+
 .hearth-panel-header,
 .hearth-row-header {
   display: flex;

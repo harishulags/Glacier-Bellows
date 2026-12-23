@@ -308,6 +308,7 @@
 
       this.exit = { gx: def.exit.gx, gy: def.exit.gy };
       this.exitUnlocked = false;
+      this.rebuildTerrainLayer();
 
       if (startPlaying) {
         this.state = "PLAYING";
@@ -320,6 +321,50 @@
         }
       }
       this.emitHud();
+    }
+
+    rebuildTerrainLayer() {
+      const terrainCanvas = this.canvas.ownerDocument.createElement("canvas");
+      terrainCanvas.width = this.canvas.width;
+      terrainCanvas.height = this.canvas.height;
+      const terrainContext = terrainCanvas.getContext("2d");
+      if (!terrainContext) {
+        throw new Error("Unable to create the cached terrain canvas.");
+      }
+
+      const dynamicTiles = new Map();
+      this.grid.forEach((row, gy) => {
+        row.forEach((tile, gx) => {
+          if (gy === 0 || tile === "CRACKED" || tile === "CORNICE") {
+            dynamicTiles.set(`${gx},${gy}`, { gx, gy });
+          }
+        });
+      });
+      for (const cornice of this.cornices) {
+        dynamicTiles.set(`${cornice.gx},${cornice.gy}`, {
+          gx: cornice.gx,
+          gy: cornice.gy,
+          cornice
+        });
+      }
+      this.dynamicTerrainTiles = Array.from(dynamicTiles.values());
+      const dynamicCells = new Set(dynamicTiles.keys());
+
+      this.grid.forEach((row, gy) => {
+        row.forEach((tile, gx) => {
+          if (dynamicCells.has(`${gx},${gy}`)) return;
+          global.GlacierArt.drawTile(
+            terrainContext,
+            tile,
+            gx,
+            gy,
+            0,
+            this.crackedTimers,
+            this.grid
+          );
+        });
+      });
+      this.terrainLayer = terrainCanvas;
     }
 
     startTutorial() {
@@ -693,6 +738,7 @@
         }
       }
       if (meltedAny) {
+        this.rebuildTerrainLayer();
         global.GlacierAudio.melt();
       }
     }
@@ -1398,16 +1444,25 @@
         }
         const airflowStrength = clamp(linkedFlow / MAX_PRESSURE, 0, 1);
         const airflowSufficient = airflowStrength >= MIN_HEARTH_AIRFLOW;
+        const temperatureHeadroom = brazier.required && brazier.temp >= brazier.requiredTemp
+          ? clamp(
+            (brazier.maxRequiredTemp - brazier.temp) /
+              Math.max(1, brazier.maxRequiredTemp - brazier.requiredTemp),
+            0,
+            1
+          )
+          : 1;
         brazier.airflowStrength = airflowStrength;
         const impulseHeat = Math.min(brazier.heatBuffer, HEARTH_HEATING_RATE * dt);
         brazier.heatBuffer -= impulseHeat;
 
         if (airflowSufficient || impulseHeat > 0) {
           const suppliedHeat = airflowSufficient
-            ? HEARTH_HEATING_RATE * airflowStrength * dt
+            ? HEARTH_HEATING_RATE * airflowStrength * temperatureHeadroom * dt
             : 0;
+          const temperedImpulseHeat = impulseHeat * temperatureHeadroom;
           brazier.temp = clamp(
-            brazier.temp + suppliedHeat + impulseHeat,
+            brazier.temp + suppliedHeat + temperedImpulseHeat,
             brazier.minTemp,
             brazier.maxTemp
           );
@@ -1911,21 +1966,19 @@
       const art = global.GlacierArt;
       art.drawBackdrop(ctx, this.canvas.width, this.canvas.height, this.time, this.stormActive);
 
-      // Draw grid tiles
-      for (let gy = 0; gy < ROWS; gy++) {
-        for (let gx = 0; gx < COLS; gx++) {
-          const cornice = this.cornices.find((hazard) => hazard.gx === gx && hazard.gy === gy);
-          art.drawTile(
-            ctx,
-            this.grid[gy][gx],
-            gx,
-            gy,
-            this.time,
-            this.crackedTimers,
-            this.grid,
-            cornice
-          );
-        }
+      ctx.drawImage(this.terrainLayer, 0, 0);
+      for (const terrainTile of this.dynamicTerrainTiles) {
+        const { gx, gy, cornice } = terrainTile;
+        art.drawTile(
+          ctx,
+          this.grid[gy][gx],
+          gx,
+          gy,
+          this.time,
+          this.crackedTimers,
+          this.grid,
+          cornice
+        );
       }
 
       for (const cornice of this.cornices) art.drawCorniceHazard(ctx, cornice, this.time);

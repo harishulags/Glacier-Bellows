@@ -48,9 +48,10 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 
 | Mechanic | Input | Behavior |
 | :--- | :--- | :--- |
-| **360° Aim** | Mouse Cursor (or Arrow Keys) | Aims the bellows nozzle in any direction around the explorer. |
-| **Exhale (Gust Blast)** | `Left Click` or `Space` | Fires a directional cone of pressurized air. Pushes Glacier Blocks across ice, knocks back Cryo-Wisps, stokes Thermal Braziers (expanding heat & melting nearby Frozen Barriers), and applies slight **Recoil** to propel the explorer on ice. |
-| **Inhale (Vacuum Pull)** | `Right Click` or `E` / `Shift` | Draws surrounding air inward to rapidly refill Bellows Pressure, pulls nearby Ember Shards and Glacier Blocks toward the player, and stabilizes position on slick ice. |
+| **360° Aim** | Mouse Cursor | Aims the bellows nozzle in any direction around the explorer. |
+| **Jump** | `Space` | Jumps over cracks and helps clear small hazards. |
+| **Exhale (Gust Blast)** | `Left Click` or `F` | Fires a directional cone of pressurized air. Pushes Glacier Blocks across ice, knocks back Cryo-Wisps, stokes Thermal Braziers (expanding heat & melting nearby Frozen Barriers), and applies slight **Recoil** to propel the explorer on ice. |
+| **Inhale (Vacuum Pull)** | `Right Click` or `Shift` (`E` when not near a bellows) | Draws surrounding air inward to rapidly refill Bellows Pressure, pulls nearby Ember Shards and Glacier Blocks toward the player, and stabilizes position on slick ice. |
 | **Overcharge Pulse** | Exhale at ≥80% Pressure | Releases a high-impulse **Gale Pulse** with wider cone, stronger block push, and longer knockback against Cryo-Wisps. |
 
 ---
@@ -131,3 +132,8 @@ The **Cryo-Thermal Bellows** is the player's primary tool for movement, puzzle-s
 - Starfall Crevasse is divided into upper and lower gameplay lanes by a wide crevasse band. Three separate inflatable bridge spans connect its west, central, and east sections; each requires its assigned bellows assembly.
 - Each lane contains its own linked hearth, bellows interaction, plate/block route, exposed ledges, and patrolling hazards. Completing all three hearth holds and both Rune Plates is not enough to unlock extraction until every bridge has also been inflated.
 - Periodic storms and token winds push exposed tokens toward the ravine, while staggered cornice warnings, collapses, falling debris, and Cryo-Wisps pressure route planning. The objective panel tracks bridge inflation, hearth networks, plate activation, and pod access.
+
+## 20. Final Testing and Thermal Stability
+- Required hearth heating tapers with remaining temperature headroom once the hearth reaches its operating range. Stored pressure impulses follow the same limit, allowing airflow to remain active during the configured five-second hold without forcing an overheat.
+- Heating remains responsive below the target range, while stopping airflow still lets a hearth cool. Keep the bellows pressure, airflow, and hearth temperature readouts visible while balancing the linked networks.
+- Static terrain tiles are cached between level changes; cracked surfaces and cornice tiles continue to animate, and the cache refreshes when a frozen barrier melts.

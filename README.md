@@ -2,13 +2,13 @@
 
 A 2D space-themed puzzle and survival game set in alpine icefields.
 
-## Phase 19 Scope
+## Phase 20 Scope
 - **Core Concept & Design**: Defined in [docs/CONCEPT.md](docs/CONCEPT.md).
 - **Two Playable Levels**:
   1. **Level 1 — Frostbite Ridge**: Bellows mastery, ice-block sliding, rune switches, and thermal brazier melting.
   2. **Level 2 — Starfall Crevasse**: A split upper/lower alpine gauntlet with three inflatable crevasse crossings, exposed ledges, storm gusts, and patrolling Cryo-Wisps.
 - **Core Bellows Mechanics**:
-  - **Exhale (`Left Click` / `Space`)**: Directional air gust to push Glacier Blocks and lightweight tokens, stoke Thermal Braziers, knock back Cryo-Wisps, and recoil-glide on ice.
+  - **Exhale (`Left Click` / `F`)**: Directional air gust to push Glacier Blocks and lightweight tokens, stoke Thermal Braziers, knock back Cryo-Wisps, and recoil-glide on ice.
   - **Inhale (`Right Click` / `E` / `Shift`)**: Vacuum pull to refill Bellows Pressure, pull Glacier Blocks & Ember Shards, and brake on ice.
 - **Linked Forge Hearth Networks**: Bellows assemblies connect to one or more hearths and distribute their airflow across the network. Every hearth tracks its own temperature and target range (70–90°). Network progress counts only while every linked required hearth is in range with sufficient airflow simultaneously; leaving range resets the shared five-second hold. Hearth routes, moving airflow, per-hearth status, target ranges, and network-wide in-range/secured counts are visible during play.
 - **Temperature Feedback**: Gradual heating and cooling, low/high warnings, range-entry and range-loss audio, and a linked-network completion cue communicate hearth state. An activated, incomplete hearth that freezes still causes sector failure.
@@ -23,11 +23,14 @@ A 2D space-themed puzzle and survival game set in alpine icefields.
 - **Controlled Tutorial Room**: Start with the optional guided tutorial before the campaign. Seven tracked objectives teach bellows positioning, forge alignment, directional exhale, bladder compression and release, and forge heating/cooling. Live alignment, pressure, airflow, and temperature indicators, animated guides, feedback, and audio cues support each step. Hazards are disabled, and completion lets players continue to Frostbite Ridge or practice again.
 - **Level 1 Objectives and Completion**: Frostbite Ridge requires both linked hearths to remain between 70° and 90° with airflow simultaneously for a configurable five-second hold, both Rune Plates activated, and entry into the extraction pod. A live countdown, network/plate progress, and temperature meters communicate progress; the hazard-free level ends with a Level 1 completion screen and a continue-to-Sector-2 option.
 - **Level 2 Split-Lane Challenge**: Starfall Crevasse has two playable lanes separated by a broad crevasse band and three individually pressurized bridges. Each lane contains bellows, a linked hearth, plate/block objectives, exposed ledges, and active wind/cornice threats. Level 2 tracks every bridge, hearth network, Rune Plate, and extraction objective; the pod unlocks only after all are complete.
+- **Hearth Hold Stability**: Required hearth heating tapers as temperature approaches the top of its operating range, including stored pressure impulses. This allows sustained airflow and the five-second objective hold without changing responsive heating below the target range.
+- **Rendering Optimization**: Static terrain is cached between level changes; the horizon edge, cracked ice, and cornices remain dynamically rendered. Terrain cache rebuilds when barriers melt.
 
 ## Controls
 - **Move**: `W A S D` or `Arrow Keys`
 - **Aim Bellows**: `Mouse Cursor`
-- **Exhale (Push / Gust)**: `Left Click` or `Space`
+- **Jump**: `Space`
+- **Exhale (Push / Gust)**: `Left Click` or `F`
 - **Inhale (Pull / Refill)**: `Right Click` or `Shift` (`E` when not beside a bellows)
 - **Restart Level**: `R`
 - **Pause**: `P` or `Esc`
